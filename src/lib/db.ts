@@ -1,0 +1,814 @@
+import { mkdir, readFile, writeFile } from "fs/promises";
+import path from "path";
+import {
+  GNI_ADMISSION_RECORD,
+  GNI_COLLEGE_RECORD,
+  GNI_COURSE_FEES,
+  GNI_COURSES,
+  GNI_FACILITIES_RECORD,
+  GNI_GALLERY_ITEMS,
+  GNI_VIDEO_ITEMS,
+} from "@/data/guruNanakInstitutions";
+import {
+  JOY_ADMISSION_RECORD,
+  JOY_COLLEGE_RECORD,
+  JOY_COURSE_FEES,
+  JOY_COURSES,
+  JOY_FACILITIES_RECORD,
+  JOY_GALLERY_ITEMS,
+  JOY_VIDEO_ITEMS,
+} from "@/data/joyUniversity";
+import {
+  SANDIP_ADMISSION_RECORD,
+  SANDIP_COLLEGE_RECORD,
+  SANDIP_COURSE_FEES,
+  SANDIP_COURSES,
+  SANDIP_ENTRANCE_EXAMS,
+  SANDIP_FACILITIES_RECORD,
+  SANDIP_GALLERY_ITEMS,
+  SANDIP_VIDEO_ITEMS,
+} from "@/data/sandipUniversity";
+import {
+  SANSKRITI_ADMISSION_RECORD,
+  SANSKRITI_COLLEGE_RECORD,
+  SANSKRITI_COURSE_FEES,
+  SANSKRITI_COURSES,
+  SANSKRITI_FACILITIES_RECORD,
+  SANSKRITI_GALLERY_ITEMS,
+  SANSKRITI_VIDEO_ITEMS,
+} from "@/data/sanskritiUniversity";
+import {
+  SGU_ADMISSION_RECORD,
+  SGU_COLLEGE_RECORD,
+  SGU_COURSE_FEES,
+  SGU_COURSES,
+  SGU_FACILITIES_RECORD,
+  SGU_GALLERY_ITEMS,
+  SGU_VIDEO_ITEMS,
+} from "@/data/sanjayGhodawatUniversity";
+import { createSeedDatabase } from "@/data/seedColleges";
+import type {
+  AdminNotification,
+  AdmissionRecord,
+  CollegeRecord,
+  CourseFeeRecord,
+  CourseRecord,
+  CourseWithFee,
+  DatabaseSnapshot,
+  EnquiryRecord,
+  EnquiryStatus,
+  EntranceExamRecord,
+  FacilityRecord,
+  FullCollegeProfile,
+} from "@/types/platform";
+
+const DB_DIR = path.join(process.cwd(), ".data");
+const DB_FILE = path.join(DB_DIR, "myra_db.json");
+
+function normalizeStatus(raw: string | undefined): EnquiryStatus {
+  const upper = (raw || "NEW").toUpperCase();
+  if (upper === "IN_REVIEW") return "COUNSELLING";
+  if (upper === "CLOSED") return "COMPLETED";
+  const valid: EnquiryStatus[] = [
+    "NEW",
+    "CONTACTED",
+    "COUNSELLING",
+    "INTERESTED",
+    "APPLICATION ASSISTANCE",
+    "COMPLETED",
+    "NOT INTERESTED",
+    "CANCELLED",
+    "FOLLOW-UP REQUIRED",
+  ];
+  return valid.includes(upper as EnquiryStatus)
+    ? (upper as EnquiryStatus)
+    : "NEW";
+}
+
+export async function readDatabase(): Promise<DatabaseSnapshot> {
+  try {
+    const raw = await readFile(DB_FILE, "utf8");
+    const parsed = JSON.parse(raw) as Partial<DatabaseSnapshot>;
+    if (Array.isArray(parsed.colleges) && parsed.colleges.length > 0) {
+      let colleges = parsed.colleges;
+      let courses = parsed.courses ?? [];
+      let course_fees = parsed.course_fees ?? [];
+      let admissions = parsed.admissions ?? [];
+      let facilities = parsed.facilities ?? [];
+      let college_gallery = parsed.college_gallery ?? [];
+      let college_videos = parsed.college_videos ?? [];
+      let migrated = false;
+
+      // Auto-upgrade legacy placeholder College 01 to Sandip University, Nashik
+      const col01 = colleges.find((c) => c.id === "col-01");
+      if (col01 && (col01.slug === "college-01" || !col01.university_details)) {
+        colleges = [
+          SANDIP_COLLEGE_RECORD,
+          ...colleges.filter((c) => c.id !== "col-01"),
+        ];
+        courses = [
+          ...SANDIP_COURSES,
+          ...courses.filter((c) => c.college_id !== "col-01"),
+        ];
+        const sandipCourseIds = new Set(SANDIP_COURSES.map((c) => c.id));
+        const oldCol01CourseIds = new Set(
+          (parsed.courses ?? [])
+            .filter((c) => c.college_id === "col-01")
+            .map((c) => c.id)
+        );
+        course_fees = [
+          ...SANDIP_COURSE_FEES,
+          ...course_fees.filter(
+            (f) =>
+              !oldCol01CourseIds.has(f.course_id) &&
+              !sandipCourseIds.has(f.course_id)
+          ),
+        ];
+        admissions = [
+          SANDIP_ADMISSION_RECORD,
+          ...admissions.filter((a) => a.college_id !== "col-01"),
+        ];
+        facilities = [
+          SANDIP_FACILITIES_RECORD,
+          ...facilities.filter((f) => f.college_id !== "col-01"),
+        ];
+        college_gallery = [
+          ...SANDIP_GALLERY_ITEMS,
+          ...college_gallery.filter((g) => g.college_id !== "col-01"),
+        ];
+        college_videos = [
+          ...SANDIP_VIDEO_ITEMS,
+          ...college_videos.filter((v) => v.college_id !== "col-01"),
+        ];
+        migrated = true;
+      } else if (
+        col01 &&
+        col01.university_details &&
+        (!col01.university_details.entrance_exams ||
+          col01.university_details.entrance_exams.length === 0)
+      ) {
+        col01.university_details.entrance_exams = SANDIP_ENTRANCE_EXAMS;
+        migrated = true;
+      }
+
+      // Auto-upgrade Sandip University (col-01) official media & video gallery
+      if (col01) {
+        const col01Gallery = college_gallery.filter(
+          (g) => g.college_id === "col-01"
+        );
+        const col01Videos = college_videos.filter(
+          (v) => v.college_id === "col-01"
+        );
+        const hasLegacyGallery =
+          col01Gallery.length < 10 ||
+          col01Gallery.some((g) => g.image_url.startsWith("/images/"));
+        if (hasLegacyGallery) {
+          college_gallery = [
+            ...SANDIP_GALLERY_ITEMS,
+            ...college_gallery.filter((g) => g.college_id !== "col-01"),
+          ];
+          col01.campus_image_url = SANDIP_COLLEGE_RECORD.campus_image_url;
+          migrated = true;
+        }
+        if (col01Videos.length === 0) {
+          college_videos = [
+            ...SANDIP_VIDEO_ITEMS,
+            ...college_videos.filter((v) => v.college_id !== "col-01"),
+          ];
+          migrated = true;
+        }
+      }
+
+      // Auto-upgrade legacy placeholder College 02 to JOY University
+      const col02 = colleges.find((c) => c.id === "col-02");
+      if (col02 && (col02.slug === "college-02" || !col02.university_details)) {
+        colleges = colleges.map((c) =>
+          c.id === "col-02" ? JOY_COLLEGE_RECORD : c
+        );
+        courses = [
+          ...courses.filter((c) => c.college_id !== "col-02"),
+          ...JOY_COURSES,
+        ];
+        const joyCourseIds = new Set(JOY_COURSES.map((c) => c.id));
+        const oldCol02CourseIds = new Set(
+          (parsed.courses ?? [])
+            .filter((c) => c.college_id === "col-02")
+            .map((c) => c.id)
+        );
+        course_fees = [
+          ...course_fees.filter(
+            (f) =>
+              !oldCol02CourseIds.has(f.course_id) &&
+              !joyCourseIds.has(f.course_id)
+          ),
+          ...JOY_COURSE_FEES,
+        ];
+        admissions = [
+          ...admissions.filter((a) => a.college_id !== "col-02"),
+          JOY_ADMISSION_RECORD,
+        ];
+        facilities = [
+          ...facilities.filter((f) => f.college_id !== "col-02"),
+          JOY_FACILITIES_RECORD,
+        ];
+        college_gallery = [
+          ...college_gallery.filter((g) => g.college_id !== "col-02"),
+          ...JOY_GALLERY_ITEMS,
+        ];
+        college_videos = [
+          ...college_videos.filter((v) => v.college_id !== "col-02"),
+          ...JOY_VIDEO_ITEMS,
+        ];
+        migrated = true;
+      }
+
+      // Auto-upgrade legacy placeholder College 03 to Sanskriti University
+      const col03 = colleges.find((c) => c.id === "col-03");
+      if (
+        col03 &&
+        (col03.slug === "college-03" ||
+          !col03.university_details ||
+          col03.campus_image_url.startsWith("https://www.sanskriti.edu.in") ||
+          col03.campus_image_url === "/images/sanskriti/campus-hero.webp")
+      ) {
+        colleges = colleges.map((c) =>
+          c.id === "col-03" ? SANSKRITI_COLLEGE_RECORD : c
+        );
+        courses = [
+          ...courses.filter((c) => c.college_id !== "col-03"),
+          ...SANSKRITI_COURSES,
+        ];
+        const sanskritiCourseIds = new Set(SANSKRITI_COURSES.map((c) => c.id));
+        const oldCol03CourseIds = new Set(
+          (parsed.courses ?? [])
+            .filter((c) => c.college_id === "col-03")
+            .map((c) => c.id)
+        );
+        course_fees = [
+          ...course_fees.filter(
+            (f) =>
+              !oldCol03CourseIds.has(f.course_id) &&
+              !sanskritiCourseIds.has(f.course_id)
+          ),
+          ...SANSKRITI_COURSE_FEES,
+        ];
+        admissions = [
+          ...admissions.filter((a) => a.college_id !== "col-03"),
+          SANSKRITI_ADMISSION_RECORD,
+        ];
+        facilities = [
+          ...facilities.filter((f) => f.college_id !== "col-03"),
+          SANSKRITI_FACILITIES_RECORD,
+        ];
+        college_gallery = [
+          ...college_gallery.filter((g) => g.college_id !== "col-03"),
+          ...SANSKRITI_GALLERY_ITEMS,
+        ];
+        college_videos = [
+          ...college_videos.filter((v) => v.college_id !== "col-03"),
+          ...SANSKRITI_VIDEO_ITEMS,
+        ];
+        migrated = true;
+      }
+
+      // Auto-upgrade legacy placeholder College 04 to Guru Nanak Institutions
+      const col04 = colleges.find((c) => c.id === "col-04");
+      const col04HasOldMedia = college_gallery.some(
+        (g) =>
+          g.college_id === "col-04" &&
+          (g.image_url.includes("ece-1.webp") ||
+            g.image_url.includes("slide-11.webp"))
+      );
+      if (
+        col04 &&
+        (col04.slug === "college-04" ||
+          !col04.university_details ||
+          col04HasOldMedia)
+      ) {
+        colleges = colleges.map((c) =>
+          c.id === "col-04" ? GNI_COLLEGE_RECORD : c
+        );
+        courses = [
+          ...courses.filter((c) => c.college_id !== "col-04"),
+          ...GNI_COURSES,
+        ];
+        const gniCourseIds = new Set(GNI_COURSES.map((c) => c.id));
+        const oldCol04CourseIds = new Set(
+          (parsed.courses ?? [])
+            .filter((c) => c.college_id === "col-04")
+            .map((c) => c.id)
+        );
+        course_fees = [
+          ...course_fees.filter(
+            (f) =>
+              !oldCol04CourseIds.has(f.course_id) &&
+              !gniCourseIds.has(f.course_id)
+          ),
+          ...GNI_COURSE_FEES,
+        ];
+        admissions = [
+          ...admissions.filter((a) => a.college_id !== "col-04"),
+          GNI_ADMISSION_RECORD,
+        ];
+        facilities = [
+          ...facilities.filter((f) => f.college_id !== "col-04"),
+          GNI_FACILITIES_RECORD,
+        ];
+        college_gallery = [
+          ...college_gallery.filter((g) => g.college_id !== "col-04"),
+          ...GNI_GALLERY_ITEMS,
+        ];
+        college_videos = [
+          ...college_videos.filter((v) => v.college_id !== "col-04"),
+          ...GNI_VIDEO_ITEMS,
+        ];
+        migrated = true;
+      }
+
+      // Auto-upgrade legacy placeholder College 05 to Sanjay Ghodawat University (SGU)
+      const col05 = colleges.find((c) => c.id === "col-05");
+      if (col05 && (col05.slug === "college-05" || !col05.university_details)) {
+        colleges = colleges.map((c) =>
+          c.id === "col-05" ? SGU_COLLEGE_RECORD : c
+        );
+        courses = [
+          ...courses.filter((c) => c.college_id !== "col-05"),
+          ...SGU_COURSES,
+        ];
+        const sguCourseIds = new Set(SGU_COURSES.map((c) => c.id));
+        const oldCol05CourseIds = new Set(
+          (parsed.courses ?? [])
+            .filter((c) => c.college_id === "col-05")
+            .map((c) => c.id)
+        );
+        course_fees = [
+          ...course_fees.filter(
+            (f) =>
+              !oldCol05CourseIds.has(f.course_id) &&
+              !sguCourseIds.has(f.course_id)
+          ),
+          ...SGU_COURSE_FEES,
+        ];
+        admissions = [
+          ...admissions.filter((a) => a.college_id !== "col-05"),
+          SGU_ADMISSION_RECORD,
+        ];
+        facilities = [
+          ...facilities.filter((f) => f.college_id !== "col-05"),
+          SGU_FACILITIES_RECORD,
+        ];
+        college_gallery = [
+          ...college_gallery.filter((g) => g.college_id !== "col-05"),
+          ...SGU_GALLERY_ITEMS,
+        ];
+        college_videos = [
+          ...college_videos.filter((v) => v.college_id !== "col-05"),
+          ...SGU_VIDEO_ITEMS,
+        ];
+        migrated = true;
+      }
+
+      const enquiries: EnquiryRecord[] = (parsed.enquiries ?? []).map((enq) => ({
+        ...enq,
+        status: normalizeStatus(enq.status),
+        history: enq.history ?? [
+          {
+            timestamp: enq.created_at,
+            action: "Enquiry Submitted",
+            by: "Student",
+          },
+        ],
+      }));
+
+      const snapshot: DatabaseSnapshot = {
+        colleges,
+        courses,
+        course_fees,
+        admissions,
+        facilities,
+        college_gallery,
+        college_videos,
+        enquiries,
+        notifications: parsed.notifications ?? [],
+        admins: parsed.admins ?? createSeedDatabase().admins,
+      };
+
+      if (migrated) {
+        await writeDatabase(snapshot);
+      }
+      return snapshot;
+    }
+  } catch {
+    // Seed on first run
+  }
+
+  const seeded = createSeedDatabase();
+  await writeDatabase(seeded);
+  return seeded;
+}
+
+export async function writeDatabase(db: DatabaseSnapshot): Promise<void> {
+  await mkdir(DB_DIR, { recursive: true });
+  await writeFile(DB_FILE, JSON.stringify(db, null, 2), "utf8");
+}
+
+function isAllowedPublicCourse(course: Pick<CourseRecord, "title">): boolean {
+  const t = course.title.trim().toLowerCase();
+  return t.startsWith("b.tech") || t.startsWith("bca") || t.startsWith("b.c.a");
+}
+
+function hydrateCollege(
+  college: CollegeRecord,
+  db: DatabaseSnapshot
+): FullCollegeProfile {
+  const courses: CourseWithFee[] = db.courses
+    .filter((c) => c.college_id === college.id && isAllowedPublicCourse(c))
+    .map((course) => ({
+      ...course,
+      fee: db.course_fees.find((f) => f.course_id === course.id) ?? null,
+    }));
+
+  const admission =
+    db.admissions.find((a) => a.college_id === college.id) ?? null;
+  const facilities =
+    db.facilities.find((f) => f.college_id === college.id) ?? null;
+  const gallery = db.college_gallery
+    .filter((g) => g.college_id === college.id)
+    .sort((a, b) => a.sort_order - b.sort_order);
+  const videos = (db.college_videos ?? [])
+    .filter((v) => v.college_id === college.id)
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  return {
+    ...college,
+    courses,
+    admission,
+    facilities,
+    gallery,
+    videos,
+  };
+}
+
+function isPublicReadyCollege(c: CollegeRecord): boolean {
+  return (
+    c.status === "published" &&
+    c.verification_status !== "Awaiting Verification" &&
+    !c.name.includes("[Name Pending Verification]")
+  );
+}
+
+export async function getPublishedColleges(): Promise<FullCollegeProfile[]> {
+  const db = await readDatabase();
+  return db.colleges
+    .filter(isPublicReadyCollege)
+    .map((c) => hydrateCollege(c, db));
+}
+
+export async function getAllCollegesAdmin(): Promise<FullCollegeProfile[]> {
+  const db = await readDatabase();
+  return db.colleges.map((c) => hydrateCollege(c, db));
+}
+
+export async function getPublishedCollegeBySlug(
+  slug: string
+): Promise<FullCollegeProfile | null> {
+  const db = await readDatabase();
+  const normalizedSlug =
+    slug === "sandip-university" ? "sandip-university-nashik" : slug;
+  const college = db.colleges.find(
+    (c) => c.slug === normalizedSlug && isPublicReadyCollege(c)
+  );
+  if (!college) return null;
+  return hydrateCollege(college, db);
+}
+
+export async function createEnquiry(
+  input: Omit<
+    EnquiryRecord,
+    | "id"
+    | "reference_id"
+    | "status"
+    | "created_at"
+    | "submission_date"
+    | "submission_time"
+    | "history"
+  >
+): Promise<EnquiryRecord> {
+  const db = await readDatabase();
+  const now = new Date();
+  const datePart = now.toISOString().slice(0, 10).replace(/-/g, "");
+  const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const submissionDate = now.toISOString().slice(0, 10);
+  const submissionTime = now.toTimeString().slice(0, 8);
+
+  const record: EnquiryRecord = {
+    ...input,
+    id: `enq-${Date.now()}-${rand}`,
+    reference_id: `MYRA-${datePart}-${rand}`,
+    status: "NEW",
+    submission_date: submissionDate,
+    submission_time: submissionTime,
+    enquiry_source: input.enquiry_source || "MYRA Web Platform",
+    history: [
+      {
+        timestamp: now.toISOString(),
+        action: "Status set to NEW (Enquiry Received)",
+        by: "System",
+        note: `Source: ${input.enquiry_source || "MYRA Web Platform"}`,
+      },
+    ],
+    created_at: now.toISOString(),
+  };
+
+  const notification: AdminNotification = {
+    id: `notif-${Date.now()}-${rand}`,
+    enquiry_id: record.id,
+    reference_id: record.reference_id,
+    student_name: record.student_name,
+    mobile_number: record.mobile_number,
+    college_name: record.interested_college_name,
+    course_name: record.interested_course_name,
+    created_at: record.created_at,
+    read: false,
+  };
+
+  db.enquiries.unshift(record);
+  db.notifications = [notification, ...(db.notifications ?? [])].slice(0, 100);
+  await writeDatabase(db);
+  return record;
+}
+
+export async function updateEnquiryStatus(
+  id: string,
+  status: EnquiryStatus
+): Promise<EnquiryRecord | null> {
+  return updateEnquiryRecord(id, { status }, "MYRA Admin");
+}
+
+export async function updateEnquiryRecord(
+  id: string,
+  updates: {
+    status?: EnquiryStatus;
+    assigned_staff?: string;
+    follow_up_date?: string;
+    internal_notes?: string;
+    note_entry?: string;
+  },
+  actorName = "MYRA Admin"
+): Promise<EnquiryRecord | null> {
+  const db = await readDatabase();
+  const target = db.enquiries.find((e) => e.id === id);
+  if (!target) return null;
+
+  const history = [...(target.history ?? [])];
+  const nowIso = new Date().toISOString();
+
+  if (updates.status && updates.status !== target.status) {
+    history.unshift({
+      timestamp: nowIso,
+      action: `Status changed: ${target.status} → ${updates.status}`,
+      by: actorName,
+      note: updates.note_entry,
+    });
+    target.status = updates.status;
+  }
+
+  if (
+    typeof updates.assigned_staff === "string" &&
+    updates.assigned_staff !== (target.assigned_staff ?? "")
+  ) {
+    history.unshift({
+      timestamp: nowIso,
+      action: `Assigned to: ${updates.assigned_staff || "Unassigned"}`,
+      by: actorName,
+    });
+    target.assigned_staff = updates.assigned_staff;
+  }
+
+  if (
+    typeof updates.follow_up_date === "string" &&
+    updates.follow_up_date !== (target.follow_up_date ?? "")
+  ) {
+    history.unshift({
+      timestamp: nowIso,
+      action: `Follow-up scheduled: ${updates.follow_up_date || "Cleared"}`,
+      by: actorName,
+    });
+    target.follow_up_date = updates.follow_up_date;
+  }
+
+  if (typeof updates.internal_notes === "string") {
+    target.internal_notes = updates.internal_notes;
+  }
+
+  if (updates.note_entry && !updates.status) {
+    history.unshift({
+      timestamp: nowIso,
+      action: "Internal Note Added",
+      by: actorName,
+      note: updates.note_entry,
+    });
+  }
+
+  target.history = history;
+  await writeDatabase(db);
+  return target;
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  const db = await readDatabase();
+  db.notifications = (db.notifications ?? []).map((n) => ({
+    ...n,
+    read: true,
+  }));
+  await writeDatabase(db);
+}
+
+export async function updateEntranceExams(
+  collegeId: string,
+  entranceExams: EntranceExamRecord[]
+): Promise<FullCollegeProfile | null> {
+  const db = await readDatabase();
+  const college = db.colleges.find((c) => c.id === collegeId);
+  if (!college || !college.university_details) return null;
+  college.university_details.entrance_exams = entranceExams;
+  college.updated_at = new Date().toISOString().slice(0, 10);
+  await writeDatabase(db);
+  return hydrateCollege(college, db);
+}
+
+export async function upsertCollege(
+  collegeData: Partial<CollegeRecord> & { id?: string; slug: string; name: string },
+  facilitiesData?: Partial<FacilityRecord>,
+  admissionData?: Partial<AdmissionRecord>
+): Promise<FullCollegeProfile> {
+  const db = await readDatabase();
+  const nowDate = new Date().toISOString().slice(0, 10);
+
+  let college = db.colleges.find(
+    (c) => c.id === collegeData.id || c.slug === collegeData.slug
+  );
+
+  if (college) {
+    Object.assign(college, collegeData, { updated_at: nowDate });
+  } else {
+    const newId = `col-${Date.now()}`;
+    college = {
+      id: newId,
+      slug: collegeData.slug,
+      name: collegeData.name,
+      location: collegeData.location || "Awaiting Verification",
+      institution_type:
+        collegeData.institution_type || "Awaiting Verification",
+      logo_url: collegeData.logo_url || "",
+      campus_image_url:
+        collegeData.campus_image_url || "/images/hero-campus.jpg",
+      short_description:
+        collegeData.short_description ||
+        "Official college overview awaiting verification.",
+      about_text:
+        collegeData.about_text ||
+        "Official college profile details awaiting verification.",
+      affiliation_accreditation:
+        collegeData.affiliation_accreditation || "Awaiting Verification",
+      placement_info: collegeData.placement_info || "Awaiting Verification",
+      contact_email: collegeData.contact_email || "Awaiting Verification",
+      contact_phone: collegeData.contact_phone || "Awaiting Verification",
+      website_url: collegeData.website_url || "",
+      address: collegeData.address || "Awaiting Verification",
+      source_url: collegeData.source_url || "",
+      verification_status:
+        collegeData.verification_status || "Awaiting Verification",
+      last_verified_date: collegeData.last_verified_date ?? null,
+      is_featured: Boolean(collegeData.is_featured),
+      status: collegeData.status || "published",
+      updated_at: nowDate,
+    };
+    db.colleges.push(college);
+  }
+
+  if (facilitiesData) {
+    let fac = db.facilities.find((f) => f.college_id === college!.id);
+    if (fac) {
+      Object.assign(fac, facilitiesData);
+    } else {
+      fac = {
+        id: `fac-${Date.now()}`,
+        college_id: college.id,
+        campus_infrastructure:
+          facilitiesData.campus_infrastructure || "Awaiting Verification",
+        hostel_availability:
+          facilitiesData.hostel_availability || "Awaiting Verification",
+        transport_availability:
+          facilitiesData.transport_availability || "Awaiting Verification",
+        library_labs: facilitiesData.library_labs || "Awaiting Verification",
+        source_url: facilitiesData.source_url || "",
+        verification_status:
+          facilitiesData.verification_status || "Awaiting Verification",
+        last_verified_date: facilitiesData.last_verified_date ?? null,
+      };
+      db.facilities.push(fac);
+    }
+  }
+
+  if (admissionData) {
+    let adm = db.admissions.find((a) => a.college_id === college!.id);
+    if (adm) {
+      Object.assign(adm, admissionData, { last_updated_date: nowDate });
+    } else {
+      adm = {
+        id: `adm-${Date.now()}`,
+        college_id: college.id,
+        admission_process:
+          admissionData.admission_process || "Awaiting Verification",
+        important_dates:
+          admissionData.important_dates || "Awaiting Verification",
+        required_documents:
+          admissionData.required_documents || "Awaiting Verification",
+        application_info:
+          admissionData.application_info || "Awaiting Verification",
+        announcement_title: admissionData.announcement_title || "",
+        announcement_body: admissionData.announcement_body || "",
+        announcement_expires_at: admissionData.announcement_expires_at ?? null,
+        source_url: admissionData.source_url || "",
+        verification_status:
+          admissionData.verification_status || "Awaiting Verification",
+        last_updated_date: nowDate,
+      };
+      db.admissions.push(adm);
+    }
+  }
+
+  await writeDatabase(db);
+  return hydrateCollege(college, db);
+}
+
+export async function upsertCourseWithFee(
+  courseData: Partial<CourseRecord> & { college_id: string; title: string },
+  feeData?: Partial<CourseFeeRecord>
+): Promise<CourseWithFee> {
+  const db = await readDatabase();
+  let course = db.courses.find((c) => c.id === courseData.id);
+
+  if (course) {
+    Object.assign(course, courseData);
+  } else {
+    course = {
+      id: `crs-${Date.now()}`,
+      college_id: courseData.college_id,
+      title: courseData.title,
+      degree_level: courseData.degree_level || "Awaiting Verification",
+      specialization: courseData.specialization || "Awaiting Verification",
+      duration: courseData.duration || "Awaiting Verification",
+      eligibility: courseData.eligibility || "Awaiting Verification",
+      source_url: courseData.source_url || "",
+      verification_status:
+        courseData.verification_status || "Awaiting Verification",
+      last_verified_date: courseData.last_verified_date ?? null,
+    };
+    db.courses.push(course);
+  }
+
+  let fee = db.course_fees.find((f) => f.course_id === course!.id) ?? null;
+  if (feeData) {
+    if (fee) {
+      Object.assign(fee, feeData);
+    } else {
+      fee = {
+        id: `fee-${Date.now()}`,
+        course_id: course.id,
+        tuition_fee: feeData.tuition_fee || "Awaiting Verification",
+        fee_period: feeData.fee_period || "Awaiting Verification",
+        additional_fees_note:
+          feeData.additional_fees_note || "Awaiting Verification",
+        source_url: feeData.source_url || "",
+        verification_status:
+          feeData.verification_status || "Awaiting Verification",
+        last_verified_date: feeData.last_verified_date ?? null,
+      };
+      db.course_fees.push(fee);
+    }
+  }
+
+  await writeDatabase(db);
+  return { ...course, fee };
+}
+
+export async function addGalleryImage(
+  collegeId: string,
+  imageUrl: string,
+  caption: string
+) {
+  const db = await readDatabase();
+  const existing = db.college_gallery.filter((g) => g.college_id === collegeId);
+  const item = {
+    id: `gal-${Date.now()}`,
+    college_id: collegeId,
+    image_url: imageUrl,
+    caption,
+    sort_order: existing.length + 1,
+  };
+  db.college_gallery.push(item);
+  await writeDatabase(db);
+  return item;
+}

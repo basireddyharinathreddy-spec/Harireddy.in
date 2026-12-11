@@ -62,7 +62,12 @@ import type {
   FullCollegeProfile,
 } from "@/types/platform";
 
-const DB_DIR = path.join(process.cwd(), ".data");
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
+const DB_DIR = IS_SERVERLESS
+  ? path.join("/tmp", ".myra_data")
+  : path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DB_DIR, "myra_db.json");
 
 function normalizeStatus(raw: string | undefined): EnquiryStatus {
@@ -408,8 +413,12 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
 }
 
 export async function writeDatabase(db: DatabaseSnapshot): Promise<void> {
-  await mkdir(DB_DIR, { recursive: true });
-  await writeFile(DB_FILE, JSON.stringify(db, null, 2), "utf8");
+  try {
+    await mkdir(DB_DIR, { recursive: true });
+    await writeFile(DB_FILE, JSON.stringify(db, null, 2), "utf8");
+  } catch (err) {
+    console.error("Database write skipped (read-only filesystem):", err);
+  }
 }
 
 function isAllowedPublicCourse(course: Pick<CourseRecord, "title">): boolean {

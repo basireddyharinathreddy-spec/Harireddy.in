@@ -2,7 +2,6 @@ import { mkdir, appendFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { sendMyraWhatsAppEnquiry } from "@/lib/whatsappCloud";
 
 interface ContactPayload {
   fullName?: unknown;
@@ -167,39 +166,12 @@ export async function POST(request: Request) {
       });
     }
 
-    const waResult = await sendMyraWhatsAppEnquiry({
-      studentName: fullName,
-      phone,
-      email,
-      college: "General Enquiry",
-      course: subject || "General Guidance",
-      message,
-    });
-
-    if (!waResult.ok) {
-      return NextResponse.json(
-        {
-          ok: false,
-          referenceId,
-          whatsappDelivered: false,
-          whatsappConfigured: waResult.configured,
-          error:
-            waResult.error ||
-            "WhatsApp Business Cloud API could not deliver this enquiry.",
-        },
-        { status: waResult.configured ? 502 : 503 }
-      );
-    }
-
     return NextResponse.json({
       ok: true,
       referenceId,
-      whatsappDelivered: true,
-      whatsappConfigured: true,
-      whatsappMessageId: waResult.messageId,
-      deliveryMode: smtpHost && smtpUser && smtpPass ? "smtp+whatsapp" : "whatsapp",
+      deliveryMode: smtpHost && smtpUser && smtpPass ? "smtp" : "recorded",
       message:
-        "Thank you for contacting MYRA Educational Services. Your enquiry has been sent directly to our counselling team on WhatsApp.",
+        "Thank you for contacting MYRA Educational Services. Your enquiry has been received by our team.",
     });
   } catch {
     return NextResponse.json(

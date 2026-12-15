@@ -152,11 +152,10 @@ export function StudentEnquiryForm({
         message?: string;
       };
 
-      if (!res.ok || !data.ok || !data.whatsappDelivered) {
+      if (!res.ok || !data.ok) {
         if (data.fieldErrors) setErrors(data.fieldErrors);
         setServerError(
-          data.error ||
-            "Unable to deliver your enquiry via WhatsApp right now."
+          data.error || "Unable to submit your enquiry right now."
         );
         return;
       }
@@ -165,7 +164,7 @@ export function StudentEnquiryForm({
         referenceId: data.referenceId || "MYRA-SAVED",
         message:
           data.message ||
-          "Thank you for choosing MYRA Educational Services. Your enquiry has been sent directly to our counselling team on WhatsApp.",
+          "Thank you for choosing MYRA Educational Services. Your enquiry has been received. Our counselling team will contact you shortly.",
       });
       setStudentName("");
       setParentName("");

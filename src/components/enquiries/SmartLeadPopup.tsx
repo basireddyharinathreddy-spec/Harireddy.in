@@ -29,8 +29,8 @@ export function SmartLeadPopup() {
   const [interestedCollege, setInterestedCollege] = useState(COLLEGES_LIST[0]);
   const [course, setCourse] = useState("");
   const [preferredContact, setPreferredContact] = useState<
-    "WhatsApp" | "Phone Call" | "Email"
-  >("WhatsApp");
+    "Phone Call" | "Email"
+  >("Email");
   const [consentGiven, setConsentGiven] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -216,7 +216,7 @@ export function SmartLeadPopup() {
                 </div>
                 <div className="flex items-center gap-2 text-[11px] text-slate-600">
                   <span>Preferred:</span>
-                  {(["WhatsApp", "Phone Call", "Email"] as const).map((m) => (
+                  {(["Email", "Phone Call"] as const).map((m) => (
                     <button
                       key={m}
                       type="button"

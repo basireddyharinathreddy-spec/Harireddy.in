@@ -100,11 +100,10 @@ export function ContactForm({ initialSubject = "" }: ContactFormProps) {
         message?: string;
       };
 
-      if (!response.ok || !data.ok || !data.whatsappDelivered) {
+      if (!response.ok || !data.ok) {
         if (data.fieldErrors) setErrors(data.fieldErrors);
         setServerError(
-          data.error ||
-            "Unable to deliver your enquiry via WhatsApp right now."
+          data.error || "Unable to submit your enquiry right now."
         );
         return;
       }
@@ -113,7 +112,7 @@ export function ContactForm({ initialSubject = "" }: ContactFormProps) {
         referenceId: data.referenceId || "MYRA-SUBMITTED",
         message:
           data.message ||
-          "Thank you for contacting MYRA Educational Services. Your enquiry has been sent directly to our counselling team on WhatsApp.",
+          "Thank you for contacting MYRA Educational Services. Your enquiry has been received.",
       });
       setForm({
         fullName: "",

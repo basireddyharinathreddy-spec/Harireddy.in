@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     const smtpPass = process.env.SMTP_PASS?.trim();
     const recipient =
       process.env.CONTACT_RECIPIENT_EMAIL?.trim() ||
-      process.env.NEXT_PUBLIC_BUSINESS_EMAIL?.trim();
+      "myrasolutions01@gmail.com";
 
     if (smtpHost && smtpUser && smtpPass && recipient) {
       try {

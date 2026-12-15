@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import {
-  getAdminCookieName,
-  getAdminSession,
-  signSessionToken,
-  validateAdminCredentials,
-} from "@/lib/auth";
+  getStaffCookieName,
+  getStaffSession,
+  signStaffToken,
+  validateStaffCredentials,
+} from "@/lib/staffAuth";
 
 export async function GET() {
-  const session = await getAdminSession();
+  const session = await getStaffSession();
   if (!session) {
     return NextResponse.json({ authenticated: false }, { status: 401 });
   }
-  return NextResponse.json({ authenticated: true, user: session });
+  return NextResponse.json({ authenticated: true, email: session.email });
 }
 
 export async function POST(request: Request) {
@@ -20,46 +20,37 @@ export async function POST(request: Request) {
       email?: string;
       password?: string;
     };
-
     const email = typeof body.email === "string" ? body.email : "";
     const password = typeof body.password === "string" ? body.password : "";
 
-    const result = validateAdminCredentials(email, password);
-    if (!result.ok) {
+    if (!validateStaffCredentials(email, password)) {
       return NextResponse.json(
-        { ok: false, error: "Invalid administrator email or password." },
+        {
+          ok: false,
+          error:
+            "Invalid credentials or staff authentication environment variables are not configured.",
+        },
         { status: 401 }
       );
     }
 
-    const token = signSessionToken({
+    const token = signStaffToken({
       email: email.trim(),
-      role: result.role,
-      fullName: result.fullName,
       exp: Date.now() + 1000 * 60 * 60 * 12,
     });
 
-    const response = NextResponse.json({
-      ok: true,
-      user: {
-        email: email.trim(),
-        role: result.role,
-        fullName: result.fullName,
-      },
-    });
-
-    response.cookies.set(getAdminCookieName(), token, {
+    const response = NextResponse.json({ ok: true, email: email.trim() });
+    response.cookies.set(getStaffCookieName(), token, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 12,
     });
-
     return response;
   } catch {
     return NextResponse.json(
-      { ok: false, error: "Authentication error." },
+      { ok: false, error: "Unable to process login." },
       { status: 500 }
     );
   }
@@ -67,6 +58,12 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const response = NextResponse.json({ ok: true });
-  response.cookies.delete(getAdminCookieName());
+  response.cookies.set(getStaffCookieName(), "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
   return response;
 }

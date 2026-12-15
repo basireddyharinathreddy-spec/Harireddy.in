@@ -1,24 +1,22 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import type { AdminRole } from "@/types/platform";
 
-const COOKIE_NAME = "myra_admin_session";
+const STAFF_COOKIE_NAME = "myra_staff_session";
 
 function getSecret(): string {
   return (
+    process.env.STAFF_SESSION_SECRET ||
     process.env.ADMIN_SESSION_SECRET ||
-    "myra-local-dev-secret-change-in-production"
+    "myra-staff-local-dev-secret"
   );
 }
 
-export interface AdminSessionPayload {
+export interface StaffSessionPayload {
   email: string;
-  role: AdminRole;
-  fullName: string;
   exp: number;
 }
 
-export function signSessionToken(payload: AdminSessionPayload): string {
+export function signStaffToken(payload: StaffSessionPayload): string {
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url"
   );
@@ -29,7 +27,7 @@ export function signSessionToken(payload: AdminSessionPayload): string {
   return `${encoded}.${sig}`;
 }
 
-export function verifySessionToken(token: string): AdminSessionPayload | null {
+export function verifyStaffToken(token: string): StaffSessionPayload | null {
   try {
     const [encoded, sig] = token.split(".");
     if (!encoded || !sig) return null;
@@ -42,7 +40,7 @@ export function verifySessionToken(token: string): AdminSessionPayload | null {
     }
     const decoded = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8")
-    ) as AdminSessionPayload;
+    ) as StaffSessionPayload;
     if (!decoded.exp || decoded.exp < Date.now()) return null;
     return decoded;
   } catch {
@@ -50,31 +48,36 @@ export function verifySessionToken(token: string): AdminSessionPayload | null {
   }
 }
 
-export async function getAdminSession(): Promise<AdminSessionPayload | null> {
+export async function getStaffSession(): Promise<StaffSessionPayload | null> {
   const store = await cookies();
-  const token = store.get(COOKIE_NAME)?.value;
+  const token = store.get(STAFF_COOKIE_NAME)?.value;
   if (!token) return null;
-  return verifySessionToken(token);
+  return verifyStaffToken(token);
 }
 
-export function getAdminCookieName(): string {
-  return COOKIE_NAME;
+export function getStaffCookieName(): string {
+  return STAFF_COOKIE_NAME;
 }
 
-export function validateAdminCredentials(
+export function validateStaffCredentials(
   email: string,
   password: string
-): { ok: true; role: AdminRole; fullName: string } | { ok: false } {
+): boolean {
   const configuredEmail =
-    process.env.ADMIN_EMAIL || "admin@myraeducationalservices.local";
-  const configuredPassword = process.env.ADMIN_PASSWORD || "MyraAdmin@2026";
+    process.env.STAFF_ADMIN_EMAIL ||
+    process.env.ADMIN_EMAIL ||
+    "";
+  const configuredPassword =
+    process.env.STAFF_ADMIN_PASSWORD ||
+    process.env.ADMIN_PASSWORD ||
+    "";
 
-  if (
-    email.trim().toLowerCase() === configuredEmail.toLowerCase() &&
-    password === configuredPassword
-  ) {
-    return { ok: true, role: "super_admin", fullName: "MYRA Administrator" };
+  if (!configuredEmail || !configuredPassword) {
+    return false;
   }
 
-  return { ok: false };
+  return (
+    email.trim().toLowerCase() === configuredEmail.toLowerCase() &&
+    password === configuredPassword
+  );
 }

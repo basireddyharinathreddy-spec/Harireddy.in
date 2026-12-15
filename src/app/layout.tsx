@@ -8,6 +8,8 @@ import "@fontsource/montserrat/500.css";
 import "@fontsource/montserrat/600.css";
 import "@fontsource/montserrat/700.css";
 import type { Metadata } from "next";
+import { VisitorTracker } from "@/components/analytics/VisitorTracker";
+import { SmartLeadPopup } from "@/components/enquiries/SmartLeadPopup";
 import { LaunchIntro } from "@/components/intro/LaunchIntro";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
@@ -63,6 +65,8 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <VisitorTracker />
+        <SmartLeadPopup />
       </body>
     </html>
   );

@@ -163,14 +163,6 @@ export function Footer() {
                   Student Support &amp; FAQs
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/admin"
-                  className="text-[#AEB7C4] transition-colors hover:text-white"
-                >
-                  Admin Portal
-                </Link>
-              </li>
             </ul>
           </div>
 

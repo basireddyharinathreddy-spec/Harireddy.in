@@ -91,7 +91,7 @@ export function KaveryProfileView({
               <ArrowLeft className="h-3.5 w-3.5" />
               All Partner Colleges
             </Link>
-            <FavouriteButton collegeId={college.id} collegeName={college.name} />
+            <FavouriteButton slug={college.slug} collegeName={college.name} />
           </div>
 
           <motion.div
@@ -619,7 +619,7 @@ export function KaveryProfileView({
                 Admissions, Eligibility &amp; Documents
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-neutral-700">
-                {college.admissions?.admission_process}
+                {college.admission?.admission_process}
               </p>
 
               <div className="mt-6 rounded-2xl border border-neutral-200 bg-white p-5">
@@ -628,7 +628,7 @@ export function KaveryProfileView({
                   Required Documents
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                  {college.admissions?.required_documents}
+                  {college.admission?.required_documents}
                 </p>
               </div>
 
@@ -636,7 +636,12 @@ export function KaveryProfileView({
                 <h3 className="mb-4 text-base font-bold text-neutral-900">
                   Frequently Asked Questions
                 </h3>
-                <FaqAccordion items={KAVERY_PROFILE_DATA.faqs} />
+                <FaqAccordion
+                  items={KAVERY_PROFILE_DATA.faqs.map((faq, idx) => ({
+                    id: `kavery-faq-${idx + 1}`,
+                    ...faq,
+                  }))}
+                />
               </div>
             </div>
 
@@ -657,7 +662,7 @@ export function KaveryProfileView({
 
                 <StudentEnquiryForm
                   colleges={allColleges}
-                  defaultCollegeId={college.id}
+                  lockedCollegeId={college.id}
                   defaultCourseId={preselectedCourseId}
                 />
               </div>

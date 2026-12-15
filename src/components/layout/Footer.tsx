@@ -15,6 +15,10 @@ const PARTNER_INSTITUTIONS = [
     name: "Sanjay Ghodawat University",
     href: "/colleges/sanjay-ghodawat-university",
   },
+  {
+    name: "The Kavery Engineering College",
+    href: "/colleges/the-kavery-engineering-college",
+  },
 ];
 
 export function Footer() {

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   Award,
@@ -24,10 +23,11 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
-import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FavouriteButton } from "@/components/colleges/FavouriteButton";
 import { UniversityMediaGallery } from "@/components/colleges/UniversityMediaGallery";
 import { StudentEnquiryForm } from "@/components/enquiries/StudentEnquiryForm";
@@ -44,11 +44,263 @@ interface UniversityProfileViewProps {
   allColleges: FullCollegeProfile[];
 }
 
+const RECRUITER_LOGOS = [
+  { name: "Amazon", domain: "amazon.com" },
+  { name: "Bosch", domain: "bosch.com" },
+  { name: "Accenture", domain: "accenture.com" },
+  { name: "Capgemini", domain: "capgemini.com" },
+  { name: "Tata Technologies", domain: "tatatechnologies.com" },
+  { name: "Cognizant", domain: "cognizant.com" },
+  { name: "NTT DATA", domain: "nttdata.com" },
+  { name: "Godrej & Boyce", domain: "godrej.com" },
+  { name: "Bajaj", domain: "bajajauto.com" },
+  { name: "JCB", domain: "jcb.com" },
+  { name: "John Deere", domain: "deere.com" },
+  { name: "Kotak Mahindra Bank", domain: "kotak.com" },
+  { name: "IndiaMART", domain: "indiamart.com" },
+] as const;
+
 export function UniversityProfileView({
   college,
   allColleges,
 }: UniversityProfileViewProps) {
   const details = college.university_details!;
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [heroMuted, setHeroMuted] = useState(true);
+
+  const localSandipPhotos = useMemo(
+    () => [
+      {
+        id: "sandip-local-1",
+        college_id: college.id,
+        image_url: "/images/sandip/campus-main-building.jpg",
+        caption: "Sandip University Main Academic Building, Nashik",
+        category: "Campus Overview",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 1,
+      },
+      {
+        id: "sandip-local-2",
+        college_id: college.id,
+        image_url: "/images/sandip/campus-aerial-1.jpg",
+        caption: "Aerial View of Sandip University Academic Complex",
+        category: "Campus Overview",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 2,
+      },
+      {
+        id: "sandip-local-3",
+        college_id: college.id,
+        image_url: "/images/sandip/campus-panorama.jpg",
+        caption: "Panoramic View of the Nashik Campus & Surrounding Hills",
+        category: "Campus Overview",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 3,
+      },
+      {
+        id: "sandip-local-4",
+        college_id: college.id,
+        image_url: "/images/sandip/campus-pathway.jpg",
+        caption: "Landscaped Campus Walkways & Architectural Infrastructure",
+        category: "Infrastructure",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 4,
+      },
+      {
+        id: "sandip-local-5",
+        college_id: college.id,
+        image_url: "/images/sandip/classroom-students.jpg",
+        caption: "Students Attending Lecture in Academic Classroom",
+        category: "Classrooms & Labs",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 5,
+      },
+      {
+        id: "sandip-local-6",
+        college_id: college.id,
+        image_url: "/images/sandip/campus-library-plaza.jpg",
+        caption: "Central Library & Academic Quadrangle",
+        category: "Library",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 6,
+      },
+      {
+        id: "sandip-local-7",
+        college_id: college.id,
+        image_url: "/images/sandip/campus-clocktower.jpg",
+        caption: "Clock Tower Courtyard & Student Amphitheatre",
+        category: "Student Life",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 7,
+      },
+      {
+        id: "sandip-local-8",
+        college_id: college.id,
+        image_url: "/images/sandip/sports-football.jpg",
+        caption: "Students Playing Football on the Campus Sports Ground",
+        category: "Sports & Activities",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 8,
+      },
+      {
+        id: "sandip-local-9",
+        college_id: college.id,
+        image_url: "/images/sandip/sports-cricket.jpg",
+        caption: "Campus Cricket Ground & Inter-College Matches",
+        category: "Sports & Activities",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 9,
+      },
+      {
+        id: "sandip-local-10",
+        college_id: college.id,
+        image_url: "/images/sandip/smart-classroom-1.jpg",
+        caption: "Smart Lecture Theatre & Interactive Teaching Session",
+        category: "Classrooms & Labs",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 10,
+      },
+      {
+        id: "sandip-local-11",
+        college_id: college.id,
+        image_url: "/images/sandip/smart-classroom-2.jpg",
+        caption: "International Classroom & Digital Presentation Hall",
+        category: "Classrooms & Labs",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 11,
+      },
+      {
+        id: "sandip-local-12",
+        college_id: college.id,
+        image_url: "/images/sandip/smart-classroom-3.jpg",
+        caption: "Modern Tiered Lecture Hall with Audio-Visual Setup",
+        category: "Classrooms & Labs",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 12,
+      },
+      {
+        id: "sandip-local-13",
+        college_id: college.id,
+        image_url: "/images/sandip/smart-classroom-4.jpg",
+        caption: "Seminar & Interactive Classroom Session",
+        category: "Classrooms & Labs",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 13,
+      },
+      {
+        id: "sandip-local-14",
+        college_id: college.id,
+        image_url: "/images/sandip/lecture-hall-5.jpg",
+        caption: "Academic Classroom & Faculty Instruction",
+        category: "Classrooms & Labs",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 14,
+      },
+      {
+        id: "sandip-local-15",
+        college_id: college.id,
+        image_url: "/images/sandip/design-workshop.jpg",
+        caption: "School of Design Hands-On Workshop with Visiting Students",
+        category: "Student Life",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 15,
+      },
+      {
+        id: "sandip-local-16",
+        college_id: college.id,
+        image_url: "/images/sandip/industrial-visit-nec.jpg",
+        caption: "Industrial Visit & Skill Development at Nashik Engineering Cluster",
+        category: "Student Life",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 16,
+      },
+      {
+        id: "sandip-local-17",
+        college_id: college.id,
+        image_url: "/images/sandip/international-students.jpg",
+        caption: "International Exchange Students at Sandip University",
+        category: "Student Life",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 17,
+      },
+      {
+        id: "sandip-local-18",
+        college_id: college.id,
+        image_url: "/images/sandip/seminar-data-viz.jpg",
+        caption: "Data Visualization & AI Tools Seminar Session",
+        category: "Student Life",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 18,
+      },
+      {
+        id: "sandip-local-19",
+        college_id: college.id,
+        image_url: "/images/sandip/cultural-enrichment.jpg",
+        caption: "Skill Enhancement & Cultural Enrichment Programme",
+        category: "Student Life",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 19,
+      },
+      {
+        id: "sandip-local-20",
+        college_id: college.id,
+        image_url: "/images/sandip/ncc-parade.jpg",
+        caption: "NCC Parade & Ceremonial March at Campus Amphitheatre",
+        category: "Sports & Activities",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 20,
+      },
+      {
+        id: "sandip-local-21",
+        college_id: college.id,
+        image_url: "/images/sandip/republic-day-campus.jpg",
+        caption: "Republic Day Celebration & Flag Hoisting at Campus",
+        category: "Sports & Activities",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 21,
+      },
+      {
+        id: "sandip-local-22",
+        college_id: college.id,
+        image_url: "/images/sandip/placement-cognizant.jpg",
+        caption: "Training & Placement Cell — Cognizant Campus Selections",
+        category: "Student Life",
+        source_url: "",
+        source_label: "Sandip University Campus",
+        sort_order: 22,
+      },
+    ],
+    [college.id]
+  );
+
+  function toggleHeroSound() {
+    const vid = heroVideoRef.current;
+    if (!vid) return;
+    const nextMuted = !heroMuted;
+    vid.muted = nextMuted;
+    setHeroMuted(nextMuted);
+  }
 
   // School Detail Modal state
   const [selectedSchool, setSelectedSchool] =
@@ -122,118 +374,105 @@ export function UniversityProfileView({
   return (
     <>
       {/* 1. PREMIUM CINEMATIC HERO SECTION */}
-      <section className="bg-luxury-charcoal relative overflow-hidden border-b border-white/10 py-16 text-white lg:py-24">
-        {/* Cinematic background campus image with subtle motion */}
-        <motion.div
-          aria-hidden="true"
-          initial={{ scale: 1.02 }}
-          animate={{ scale: 1.09 }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            repeatType: "reverse",
-            ease: "easeInOut",
-          }}
-          className="pointer-events-none absolute inset-0 opacity-30"
-        >
-          <Image
-            src={college.campus_image_url}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#050C18] py-16 text-white lg:py-24">
+        {/* Full-screen background campus video at full clarity */}
+        <div className="pointer-events-none absolute inset-0 z-0">
+          <video
+            ref={heroVideoRef}
+            src="/videos/sandip/campus-tour-1.mp4"
+            poster="/images/sandip/campus-main-building.jpg"
+            autoPlay
+            loop
+            muted={heroMuted}
+            playsInline
+            preload="auto"
+            className="h-full w-full object-cover"
           />
-        </motion.div>
+        </div>
+        {/* Subtle readability gradient behind text only */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-charcoal-900 via-charcoal-900/90 to-charcoal-900/65"
+          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-r from-charcoal-900/75 via-charcoal-900/35 to-transparent"
         />
 
+        {/* Single Sound Toggle for Hero Video */}
+        <button
+          type="button"
+          onClick={toggleHeroSound}
+          aria-label={heroMuted ? "Unmute campus video" : "Mute campus video"}
+          className="font-nav absolute bottom-5 right-5 z-20 inline-flex items-center gap-2 rounded-full border border-white/25 bg-charcoal-900/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-colors hover:border-rose-500 hover:text-rose-100"
+        >
+          {heroMuted ? (
+            <>
+              <VolumeX className="h-3.5 w-3.5 text-rose-500" />
+              <span>Sound Off</span>
+            </>
+          ) : (
+            <>
+              <Volume2 className="h-3.5 w-3.5 text-rose-500" />
+              <span>Sound On</span>
+            </>
+          )}
+        </button>
+
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="font-nav inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-rose-100">
-                  <ShieldCheck className="h-3.5 w-3.5 text-rose-500" />
-                  {college.verification_status} via MYRA
-                </span>
-                <span className="font-nav rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/90">
-                  UGC Recognized · NAAC &apos;A&apos; Grade
-                </span>
-                <span className="font-nav rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-white/90">
-                  {details.campus_area}
-                </span>
-              </div>
-
-              <h1 className="mt-6 font-serif text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
-                {college.name}
-              </h1>
-
-              <p className="mt-3 flex items-center gap-2 text-sm text-rose-100/90 sm:text-base">
-                <MapPin className="h-4 w-4 shrink-0 text-rose-500" />
-                <span>{college.location}</span>
-              </p>
-
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80">
-                {college.short_description}
-              </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <a
-                  href="#course-explorer"
-                  className="font-nav inline-flex items-center gap-2 rounded-full bg-rose-500 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-all hover:bg-rose-600"
-                >
-                  <BookOpen className="h-4 w-4" />
-                  <span>Explore Courses ({college.courses.length})</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => jumpToEnquiry()}
-                  className="font-nav inline-flex items-center gap-2 rounded-full border border-rose-500/50 bg-white/10 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-all hover:bg-white hover:text-charcoal-900"
-                >
-                  <PhoneCall className="h-4 w-4" />
-                  <span>Request Counselling</span>
-                </button>
-                <a
-                  href="#media-gallery"
-                  className="font-nav inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-all hover:border-rose-400 hover:bg-rose-500/20"
-                >
-                  <span>Campus Gallery</span>
-                </a>
-                <FavouriteButton
-                  slug={college.slug}
-                  collegeName={college.name}
-                />
-              </div>
-
-              <p className="mt-5 text-xs text-white/60">
-                MYRA Educational Services is an independent discovery and
-                counselling platform. All enquiries are handled directly by MYRA
-                counsellors.
-              </p>
+          <div className="max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-nav inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-charcoal-900/60 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-rose-100 backdrop-blur-sm">
+                <ShieldCheck className="h-3.5 w-3.5 text-rose-500" />
+                {college.verification_status} via MYRA
+              </span>
+              <span className="font-nav rounded-full border border-white/20 bg-charcoal-900/50 px-3 py-1 text-[11px] font-medium text-white/95 backdrop-blur-sm">
+                UGC Recognized · NAAC &apos;A&apos; Grade
+              </span>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/15 bg-charcoal-800 shadow-2xl">
-                <Image
-                  src={college.campus_image_url}
-                  alt={`${college.name} campus`}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-6">
-                  <p className="font-nav text-[11px] font-semibold uppercase tracking-widest text-rose-100">
-                    College 01 · Official Research Integration
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-white">
-                    7 Academic Schools · 2026–27 Admissions Open
-                  </p>
-                </div>
-              </div>
+            <h1 className="mt-6 font-serif text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {college.name}
+            </h1>
+
+            <p className="mt-3 flex items-center gap-2 text-sm text-white/95 sm:text-base">
+              <MapPin className="h-4 w-4 shrink-0 text-rose-500" />
+              <span>{college.location}</span>
+            </p>
+
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/90">
+              {college.short_description}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#course-explorer"
+                className="font-nav inline-flex items-center gap-2 rounded-full bg-rose-500 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-all hover:bg-rose-600"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>Explore Courses ({college.courses.length})</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => jumpToEnquiry()}
+                className="font-nav inline-flex items-center gap-2 rounded-full border border-rose-500/50 bg-charcoal-900/60 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-white backdrop-blur-sm transition-all hover:bg-white hover:text-charcoal-900"
+              >
+                <PhoneCall className="h-4 w-4" />
+                <span>Request Counselling</span>
+              </button>
+              <a
+                href="#media-gallery"
+                className="font-nav inline-flex items-center gap-2 rounded-full border border-white/25 bg-charcoal-900/60 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-white backdrop-blur-sm transition-all hover:border-rose-400 hover:bg-rose-500/20"
+              >
+                <span>Campus Gallery</span>
+              </a>
+              <FavouriteButton
+                slug={college.slug}
+                collegeName={college.name}
+              />
             </div>
+
+            <p className="mt-5 text-xs text-white/75">
+              MYRA Educational Services is an independent discovery and
+              counselling platform. All enquiries are handled directly by MYRA
+              counsellors.
+            </p>
           </div>
         </div>
       </section>
@@ -700,9 +939,68 @@ export function UniversityProfileView({
       {/* CINEMATIC PHOTO & VIDEO GALLERY */}
       <UniversityMediaGallery
         universityName={college.name}
-        photos={college.gallery}
+        photos={localSandipPhotos}
         videos={college.videos ?? []}
       />
+
+      {/* COLLEGE TOUR VIDEO SECTION */}
+      <section className="border-b border-beige-100 bg-white py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <span className="font-nav text-xs font-semibold uppercase tracking-[0.16em] text-rose-600">
+              Campus Video Tour
+            </span>
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-charcoal-900 sm:text-4xl">
+              Experience Sandip University
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-charcoal-800/80">
+              Explore the Nashik campus, academic blocks, and student
+              facilities through our curated campus tour videos.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                title: "Campus Overview Tour",
+                src: "/videos/sandip/campus-tour-1.mp4",
+                poster: "/images/sandip/campus-main-building.jpg",
+              },
+              {
+                title: "Academic & Campus Walk",
+                src: "/videos/sandip/campus-tour-2.mp4",
+                poster: "/images/sandip/campus-aerial-1.jpg",
+              },
+              {
+                title: "Campus Life & Facilities",
+                src: "/videos/sandip/campus-tour-3.mp4",
+                poster: "/images/sandip/campus-clocktower.jpg",
+              },
+            ].map((vid) => (
+              <div
+                key={vid.src}
+                className="overflow-hidden rounded-2xl border border-beige-100 bg-ivory-50 shadow-xs"
+              >
+                <div className="aspect-video w-full bg-charcoal-900">
+                  <video
+                    src={vid.src}
+                    poster={vid.poster}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="px-4 py-3">
+                  <h3 className="font-serif text-lg font-semibold text-charcoal-900">
+                    {vid.title}
+                  </h3>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* 7. HOSTEL AND STUDENT LIFE */}
       <section
@@ -820,18 +1118,38 @@ export function UniversityProfileView({
             <h3 className="font-serif text-xl font-semibold text-white">
               Prominent Recruiting Companies
             </h3>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              {details.placements.top_recruiters.map((company) => (
-                <span
-                  key={company}
-                  className="rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white"
+            <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {RECRUITER_LOGOS.map((company) => (
+                <div
+                  key={company.name}
+                  className="group flex h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white px-4 py-3 text-center shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-rose-500/50 hover:shadow-lg"
                 >
-                  {company}
-                </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`https://logo.clearbit.com/${company.domain}`}
+                    alt={`${company.name} logo`}
+                    loading="lazy"
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (!img.dataset.fallbackUsed) {
+                        img.dataset.fallbackUsed = "1";
+                        img.src = `https://www.google.com/s2/favicons?domain=${company.domain}&sz=128`;
+                      } else {
+                        img.style.display = "none";
+                      }
+                    }}
+                    className="h-9 w-auto max-w-[120px] object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <span className="font-nav text-[10px] font-semibold tracking-wide text-charcoal-900">
+                    {company.name}
+                  </span>
+                </div>
               ))}
             </div>
-            <p className="mt-4 text-sm text-white/75">
-              {details.placements.career_support}
+            <p className="mt-5 text-sm leading-relaxed text-white/80">
+              100% placement assistance backed by aptitude training, mock
+              interviews, corporate internships, industry-certified value-added
+              modules, and entrepreneurship cell mentoring.
             </p>
           </div>
         </div>

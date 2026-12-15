@@ -57,6 +57,11 @@ const NAV_ENTRIES: NavEntry[] = [
         href: "/colleges/sanjay-ghodawat-university",
         description: "Kolhapur, Maharashtra",
       },
+      {
+        label: "The Kavery Engineering College",
+        href: "/colleges/the-kavery-engineering-college",
+        description: "Mecheri, Salem, Tamil Nadu",
+      },
     ],
   },
   { id: "courses", label: "Courses", href: "/courses" },

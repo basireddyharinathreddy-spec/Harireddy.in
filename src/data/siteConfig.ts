@@ -87,8 +87,7 @@ export const siteConfig = {
 
   seo: {
     siteUrl:
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      "https://myraeducationalservices.example",
+      process.env.NEXT_PUBLIC_SITE_URL || "https://www.myraedu.in",
     defaultTitle:
       "MYRA Educational Services | Empowering Education. Inspiring Futures.",
     defaultDescription:

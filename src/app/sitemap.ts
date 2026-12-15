@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/data/siteConfig";
+import { getPublishedColleges } from "@/lib/db";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = siteConfig.seo.siteUrl;
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = siteConfig.seo.siteUrl.replace(/\/$/, "");
   const staticRoutes = [
     "",
     "/about",
@@ -18,10 +21,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terms-and-conditions",
   ];
 
-  const collegeRoutes = Array.from({ length: 10 }, (_, idx) => {
-    const num = String(idx + 1).padStart(2, "0");
-    return `/colleges/college-${num}`;
-  });
+  const colleges = await getPublishedColleges();
+  const collegeRoutes = colleges
+    .filter((c) => c.verification_status !== "Awaiting Verification")
+    .map((c) => `/colleges/${c.slug}`);
 
   return [...staticRoutes, ...collegeRoutes].map((route) => ({
     url: `${baseUrl}${route}`,

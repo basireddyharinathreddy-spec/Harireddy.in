@@ -20,6 +20,7 @@ import { notFound } from "next/navigation";
 import { FavouriteButton } from "@/components/colleges/FavouriteButton";
 import { GuruNanakProfileView } from "@/components/colleges/GuruNanakProfileView";
 import { JoyUniversityProfileView } from "@/components/colleges/JoyUniversityProfileView";
+import { KaveryProfileView } from "@/components/colleges/KaveryProfileView";
 import { SGUProfileView } from "@/components/colleges/SGUProfileView";
 import { SanskritiUniversityProfileView } from "@/components/colleges/SanskritiUniversityProfileView";
 import { UniversityProfileView } from "@/components/colleges/UniversityProfileView";
@@ -58,6 +59,10 @@ export default async function CollegeProfilePage({
 
   if (!college) {
     notFound();
+  }
+
+  if (college.id === "col-06") {
+    return <KaveryProfileView college={college} allColleges={allColleges} />;
   }
 
   if (college.id === "col-05" && college.university_details) {

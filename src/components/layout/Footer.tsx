@@ -8,16 +8,8 @@ const PARTNER_INSTITUTIONS = [
   { name: "JOY University", href: "/colleges/joy-university" },
   { name: "Sanskriti University", href: "/colleges/sanskriti-university" },
   {
-    name: "Guru Nanak Institutions",
-    href: "/colleges/guru-nanak-institutions",
-  },
-  {
     name: "Sanjay Ghodawat University",
     href: "/colleges/sanjay-ghodawat-university",
-  },
-  {
-    name: "The Kavery Engineering College",
-    href: "/colleges/the-kavery-engineering-college",
   },
 ];
 
@@ -200,7 +192,18 @@ export function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A45C]" />
-                <span className="text-[#AEB7C4]">{contact.officeAddress}</span>
+                {contact.googleMapsDirectUrl ? (
+                  <a
+                    href={contact.googleMapsDirectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#AEB7C4] transition-colors hover:text-[#F4E3B8]"
+                  >
+                    {contact.officeAddress}
+                  </a>
+                ) : (
+                  <span className="text-[#AEB7C4]">{contact.officeAddress}</span>
+                )}
               </li>
             </ul>
 

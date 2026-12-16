@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { createEnquiry, readDatabase } from "@/lib/db";
+import { sendMyraNotificationEmail } from "@/lib/mailer";
 
 interface EnquiryPayload {
   studentName?: unknown;
@@ -127,48 +127,39 @@ export async function POST(request: Request) {
     });
 
     // Optional SMTP forwarding if configured (never blocks or fails saved enquiry)
-    const smtpHost = process.env.SMTP_HOST?.trim();
-    const smtpUser = process.env.SMTP_USER?.trim();
-    const smtpPass = process.env.SMTP_PASS?.trim();
-    const recipient =
-      process.env.CONTACT_RECIPIENT_EMAIL?.trim() ||
-      "myrasolutions01@gmail.com";
+    const emailResult = await sendMyraNotificationEmail({
+      subject: `[MYRA Student Enquiry ${record.reference_id}] ${record.interested_college_name}`,
+      replyTo: email,
+      text: [
+        `Enquiry ID: ${record.reference_id}`,
+        `Submission: ${record.submission_date} ${record.submission_time}`,
+        `Student: ${studentName}`,
+        `Parent: ${parentName || "Not specified"}`,
+        `Mobile: ${mobileNumber}`,
+        `WhatsApp: ${whatsappNumber || "Not specified"}`,
+        `Email: ${email}`,
+        `Location: ${combinedLocation}`,
+        `College: ${record.interested_college_name}`,
+        `School: ${record.preferred_school || "Not specified"}`,
+        `Course: ${record.interested_course_name}`,
+        `Qualification: ${qualification || "Not specified"} (${yearOfPassing || "N/A"})`,
+        `Enquiry Type: ${enquiryType}`,
+        "",
+        message,
+      ].join("\n"),
+    });
 
-    if (smtpHost && smtpUser && smtpPass && recipient) {
-      try {
-        const port = Number(process.env.SMTP_PORT || "587");
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port,
-          secure: process.env.SMTP_SECURE === "true" || port === 465,
-          auth: { user: smtpUser, pass: smtpPass },
-        });
-        await transporter.sendMail({
-          from: process.env.SMTP_FROM?.trim() || smtpUser,
-          to: recipient,
-          replyTo: email,
-          subject: `[MYRA Student Enquiry ${record.reference_id}] ${record.interested_college_name}`,
-          text: [
-            `Enquiry ID: ${record.reference_id}`,
-            `Submission: ${record.submission_date} ${record.submission_time}`,
-            `Student: ${studentName}`,
-            `Parent: ${parentName || "Not specified"}`,
-            `Mobile: ${mobileNumber}`,
-            `WhatsApp: ${whatsappNumber || "Not specified"}`,
-            `Email: ${email}`,
-            `Location: ${combinedLocation}`,
-            `College: ${record.interested_college_name}`,
-            `School: ${record.preferred_school || "Not specified"}`,
-            `Course: ${record.interested_course_name}`,
-            `Qualification: ${qualification || "Not specified"} (${yearOfPassing || "N/A"})`,
-            `Enquiry Type: ${enquiryType}`,
-            "",
-            message,
-          ].join("\n"),
-        });
-      } catch (err) {
-        console.error("Optional enquiry email failed (enquiry saved):", err);
-      }
+    if (!emailResult.ok) {
+      return NextResponse.json(
+        {
+          ok: false,
+          referenceId: record.reference_id,
+          error:
+            emailResult.error ||
+            "Your enquiry was saved, but the notification email could not be delivered.",
+        },
+        { status: emailResult.configured ? 502 : 503 }
+      );
     }
 
     return NextResponse.json({

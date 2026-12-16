@@ -106,19 +106,13 @@ export const siteConfig = {
 
   contact: {
     email:
-      process.env.NEXT_PUBLIC_BUSINESS_EMAIL ||
-      "[Business Email Placeholder — Configure in .env.local]",
-    emailHref: process.env.NEXT_PUBLIC_BUSINESS_EMAIL
-      ? `mailto:${process.env.NEXT_PUBLIC_BUSINESS_EMAIL}`
-      : undefined,
-    emailIsPlaceholder: !process.env.NEXT_PUBLIC_BUSINESS_EMAIL,
+      process.env.NEXT_PUBLIC_BUSINESS_EMAIL || "myrasolutions01@gmail.com",
+    emailHref: `mailto:${process.env.NEXT_PUBLIC_BUSINESS_EMAIL || "myrasolutions01@gmail.com"}`,
+    emailIsPlaceholder: false,
     phoneDisplay:
-      process.env.NEXT_PUBLIC_BUSINESS_PHONE ||
-      "[Business Phone Placeholder — Configure in .env.local]",
-    phoneHref: process.env.NEXT_PUBLIC_BUSINESS_PHONE
-      ? `tel:${process.env.NEXT_PUBLIC_BUSINESS_PHONE.replace(/[^\d+]/g, "")}`
-      : undefined,
-    phoneIsPlaceholder: !process.env.NEXT_PUBLIC_BUSINESS_PHONE,
+      process.env.NEXT_PUBLIC_BUSINESS_PHONE || "8106871482",
+    phoneHref: `tel:${(process.env.NEXT_PUBLIC_BUSINESS_PHONE || "+918106871482").replace(/[^\d+]/g, "")}`,
+    phoneIsPlaceholder: false,
     whatsappNumberDigits: (
       process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ""
     ).replace(/\D/g, ""),
@@ -126,11 +120,13 @@ export const siteConfig = {
       "Hello MYRA Educational Services, I would like to enquire about your educational services.",
     officeAddress:
       process.env.NEXT_PUBLIC_OFFICE_ADDRESS ||
-      "[Office Address Placeholder — Suite, Street, City, Country]",
-    addressIsPlaceholder: !process.env.NEXT_PUBLIC_OFFICE_ADDRESS,
+      "3/886/1, Myra consultancy, YMR COLONY Bollavaram, Proddatur, Andhra Pradesh 516360",
+    addressIsPlaceholder: false,
     officeHours: "[Consultation Hours Placeholder]",
     googleMapsEmbedUrl: process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL || "",
-    googleMapsDirectUrl: process.env.NEXT_PUBLIC_GOOGLE_MAPS_URL || "",
+    googleMapsDirectUrl:
+      process.env.NEXT_PUBLIC_GOOGLE_MAPS_URL ||
+      "https://www.google.com/maps/search/?api=1&query=3%2F886%2F1%2C+Myra+consultancy%2C+YMR+COLONY+Bollavaram%2C+Proddatur%2C+Andhra+Pradesh+516360",
   },
 
   socialLinks: [
@@ -429,7 +425,7 @@ export const siteConfig = {
     eyebrow: "About Us",
     heading: "About MYRA Educational Services",
     intro:
-      "[Company Introduction Placeholder] A calm, trustworthy space to present MYRA Educational Services' story, purpose, and dedication to students.",
+      "“Beyond Education. Beyond Expectations. Building Brighter Futures.”\n\nMYRA Educational Services – Where Innovation Meets Education, and Dreams Become Destinations.",
     whoWeAre: {
       title: "Company Introduction",
       paragraphs: [
@@ -440,12 +436,12 @@ export const siteConfig = {
     mission: {
       title: "Our Mission",
       description:
-        "[Our Mission Placeholder] State MYRA Educational Services' mission clearly—how you empower students and elevate educational clarity.",
+        "To empower students and families with transparent, technology-driven educational guidance, verified institutional insights, and personalized counselling—turning career aspirations into confident academic decisions.",
     },
     vision: {
       title: "Our Vision",
       description:
-        "[Our Vision Placeholder] Articulate MYRA Educational Services' long-term vision for learners and educational excellence.",
+        "To be India's most trusted educational consultancy, where innovation meets education and every student discovers the right institution to build a brighter, purpose-driven future.",
     },
     values: {
       title: "Our Values",
@@ -453,25 +449,25 @@ export const siteConfig = {
         {
           title: "Integrity & Trust",
           description:
-            "[Editable Value Placeholder] Describe how honesty and transparency guide every interaction.",
+            "We believe in honest guidance, transparent information, and building lasting trust with every student and parent.",
           icon: "shieldCheck",
         },
         {
           title: "Student-Centered Care",
           description:
-            "[Editable Value Placeholder] Highlight attentive listening and respect for individual goals.",
+            "Every student is unique. We understand individual dreams, respect their choices, and guide them towards the right opportunities.",
           icon: "heartHandshake",
         },
         {
           title: "Educational Excellence",
           description:
-            "[Editable Value Placeholder] Reflect high standards of preparation and thoughtful guidance.",
+            "We strive to deliver quality college insights, meaningful guidance, and informed choices that shape brighter futures.",
           icon: "award",
         },
         {
           title: "Purposeful Growth",
           description:
-            "[Editable Value Placeholder] Support curiosity, readiness, and long-term development.",
+            "We embrace innovation and continuous improvement to help students discover their potential and move confidently towards their ambitions.",
           icon: "sparkles",
         },
       ],
@@ -515,9 +511,9 @@ export const siteConfig = {
 
   ourApproachPage: {
     eyebrow: "Our Approach",
-    heading: "A Thoughtful Approach to Educational Opportunities",
+    heading: "“Your Dreams Deserve the Right Direction. Your Future Deserves the Best Start.”",
     subheading:
-      "Built on attentive listening, structured clarity, and ethical guidance—completely customizable to reflect MYRA's confirmed methodology.",
+      "At MYRA Educational Services, we turn career aspirations into clear opportunities. Through smart technology, personalized guidance, and carefully curated college choices, we help students discover their potential, choose the right path, and take their first confident step towards success.\n\nDiscover. Choose. Achieve. Your Future Starts with MYRA.",
     image: "/images/services-guidance.jpg",
     imageAlt: "Minimalist academic planning desk in soft natural daylight",
     principles: [

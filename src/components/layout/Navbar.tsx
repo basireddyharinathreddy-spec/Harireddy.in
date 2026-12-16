@@ -48,24 +48,13 @@ const NAV_ENTRIES: NavEntry[] = [
         description: "Mathura, Uttar Pradesh",
       },
       {
-        label: "Guru Nanak Institutions",
-        href: "/colleges/guru-nanak-institutions",
-        description: "Hyderabad, Telangana",
-      },
-      {
         label: "Sanjay Ghodawat University",
         href: "/colleges/sanjay-ghodawat-university",
         description: "Kolhapur, Maharashtra",
       },
-      {
-        label: "The Kavery Engineering College",
-        href: "/colleges/the-kavery-engineering-college",
-        description: "Mecheri, Salem, Tamil Nadu",
-      },
     ],
   },
   { id: "courses", label: "Courses", href: "/courses" },
-  { id: "compare", label: "Compare Colleges", href: "/compare" },
   {
     id: "about",
     label: "About MYRA",

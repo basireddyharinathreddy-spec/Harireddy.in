@@ -1,22 +1,4 @@
 import {
-  GNI_ADMISSION_RECORD,
-  GNI_COLLEGE_RECORD,
-  GNI_COURSE_FEES,
-  GNI_COURSES,
-  GNI_FACILITIES_RECORD,
-  GNI_GALLERY_ITEMS,
-  GNI_VIDEO_ITEMS,
-} from "@/data/guruNanakInstitutions";
-import {
-  KAVERY_ADMISSION_RECORD,
-  KAVERY_COLLEGE_RECORD,
-  KAVERY_COURSE_FEES,
-  KAVERY_COURSES,
-  KAVERY_FACILITIES_RECORD,
-  KAVERY_GALLERY_ITEMS,
-  KAVERY_VIDEO_ITEMS,
-} from "@/data/kaveryEngineeringCollege";
-import {
   SGU_ADMISSION_RECORD,
   SGU_COLLEGE_RECORD,
   SGU_COURSE_FEES,
@@ -109,9 +91,7 @@ export function createSeedDatabase(): DatabaseSnapshot {
     SANDIP_COLLEGE_RECORD,
     JOY_COLLEGE_RECORD,
     SANSKRITI_COLLEGE_RECORD,
-    GNI_COLLEGE_RECORD,
     SGU_COLLEGE_RECORD,
-    KAVERY_COLLEGE_RECORD,
     ...placeholderColleges,
   ];
 
@@ -135,9 +115,7 @@ export function createSeedDatabase(): DatabaseSnapshot {
     ...SANDIP_COURSES,
     ...JOY_COURSES,
     ...SANSKRITI_COURSES,
-    ...GNI_COURSES,
     ...SGU_COURSES,
-    ...KAVERY_COURSES,
     ...placeholderCourses,
   ];
 
@@ -159,9 +137,7 @@ export function createSeedDatabase(): DatabaseSnapshot {
     ...SANDIP_COURSE_FEES,
     ...JOY_COURSE_FEES,
     ...SANSKRITI_COURSE_FEES,
-    ...GNI_COURSE_FEES,
     ...SGU_COURSE_FEES,
-    ...KAVERY_COURSE_FEES,
     ...placeholderFees,
   ];
 
@@ -188,9 +164,7 @@ export function createSeedDatabase(): DatabaseSnapshot {
     SANDIP_ADMISSION_RECORD,
     JOY_ADMISSION_RECORD,
     SANSKRITI_ADMISSION_RECORD,
-    GNI_ADMISSION_RECORD,
     SGU_ADMISSION_RECORD,
-    KAVERY_ADMISSION_RECORD,
     ...placeholderAdmissions,
   ];
 
@@ -213,9 +187,7 @@ export function createSeedDatabase(): DatabaseSnapshot {
     SANDIP_FACILITIES_RECORD,
     JOY_FACILITIES_RECORD,
     SANSKRITI_FACILITIES_RECORD,
-    GNI_FACILITIES_RECORD,
     SGU_FACILITIES_RECORD,
-    KAVERY_FACILITIES_RECORD,
     ...placeholderFacilities,
   ];
 
@@ -246,18 +218,14 @@ export function createSeedDatabase(): DatabaseSnapshot {
     ...SANDIP_GALLERY_ITEMS,
     ...JOY_GALLERY_ITEMS,
     ...SANSKRITI_GALLERY_ITEMS,
-    ...GNI_GALLERY_ITEMS,
     ...SGU_GALLERY_ITEMS,
-    ...KAVERY_GALLERY_ITEMS,
     ...placeholderGallery,
   ];
   const college_videos = [
     ...SANDIP_VIDEO_ITEMS,
     ...JOY_VIDEO_ITEMS,
     ...SANSKRITI_VIDEO_ITEMS,
-    ...GNI_VIDEO_ITEMS,
     ...SGU_VIDEO_ITEMS,
-    ...KAVERY_VIDEO_ITEMS,
   ];
 
   const admins = [

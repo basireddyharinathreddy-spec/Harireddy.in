@@ -39,7 +39,7 @@ export default function OurApproachPage() {
             className="mt-5 max-w-4xl font-serif text-4xl font-semibold tracking-tight text-charcoal-900 sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]"
           />
           <Reveal delay={0.12}>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-charcoal-800/80 sm:text-xl">
+            <p className="mt-6 max-w-2xl whitespace-pre-line text-base leading-relaxed text-charcoal-800/80 sm:text-xl">
               {ourApproachPage.subheading}
             </p>
           </Reveal>

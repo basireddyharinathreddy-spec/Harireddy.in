@@ -13,7 +13,6 @@ const COLLEGES_LIST = [
   "Sandip University, Nashik",
   "JOY University",
   "Sanskriti University",
-  "Guru Nanak Institutions",
   "Sanjay Ghodawat University",
   "The Kavery Engineering College",
   "General / Undecided",

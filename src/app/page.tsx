@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   Compass,
   GraduationCap,
   HeartHandshake,
@@ -15,7 +14,6 @@ import { StudentEnquiryForm } from "@/components/enquiries/StudentEnquiryForm";
 import { HeroSection } from "@/components/home/HeroSection";
 import { IconResolver } from "@/components/ui/IconResolver";
 import {
-  ParallaxImage,
   Reveal,
   StaggerContainer,
   StaggerItem,
@@ -30,13 +28,6 @@ export const metadata: Metadata = {
   title: siteConfig.seo.defaultTitle,
   description: siteConfig.seo.defaultDescription,
 };
-
-const MYRA_TRUST_PILLARS = [
-  "Verified institutional profiles",
-  "Clear course & eligibility details",
-  "Transparent fee presentation",
-  "Dedicated parent & student counselling",
-];
 
 const WHY_CHOOSE_MYRA = [
   {
@@ -180,64 +171,6 @@ export default async function HomePage() {
     <>
       {/* 1. CINEMATIC HERO SECTION */}
       <HeroSection locations={heroLocations} courses={heroCourses} />
-
-      {/* 2. TRUST & MYRA INTRODUCTION */}
-      <section className="bg-white py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <Reveal className="lg:col-span-6">
-              <ParallaxImage
-                src="/images/about-mentorship.jpg"
-                alt="Parent and student educational counselling session with MYRA advisor"
-                width={900}
-                height={675}
-                offset={14}
-                containerClassName="aspect-[4/3] rounded-3xl shadow-xl ring-1 ring-charcoal-900/10"
-                imageClassName="h-full w-full object-cover"
-              />
-            </Reveal>
-
-            <div className="lg:col-span-6">
-              <SectionHeading
-                eyebrow="About MYRA Educational Services"
-                title="Guidance Built on Clarity, Integrity & Trust."
-                description="Choosing the right university or college is one of the most consequential decisions a family makes. MYRA Educational Services brings together verified institutional records, clear course structures, and dedicated counsellor support so parents and students can decide with confidence."
-              />
-
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {MYRA_TRUST_PILLARS.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-center gap-2.5 rounded-xl border border-beige-100 bg-ivory-50 px-4 py-3 text-sm font-medium text-charcoal-900"
-                  >
-                    <CheckCircle2
-                      className="h-4 w-4 shrink-0 text-rose-500"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Reveal delay={0.12} className="mt-8 flex flex-wrap gap-4">
-                <Link
-                  href="/about"
-                  className="font-nav inline-flex items-center gap-2 rounded-full bg-charcoal-900 px-6 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-rose-600"
-                >
-                  <span>Discover Our Mission</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/our-approach"
-                  className="font-nav inline-flex items-center gap-2 rounded-full border border-beige-100 bg-ivory-50 px-6 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-charcoal-900 transition-colors hover:border-rose-500"
-                >
-                  <span>Our Approach</span>
-                </Link>
-              </Reveal>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 3. EXPLORE COURSES */}
       <section className="border-t border-beige-100 bg-ivory-50 py-20 lg:py-28">
@@ -387,54 +320,37 @@ export default async function HomePage() {
 
       {/* 7. STUDENT & PARENT EXPERIENCE */}
       <section className="bg-ivory-50 py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionHeading
-                eyebrow="For Students & Parents"
-                title="A Decision Worth Making With Care."
-                description="Higher education shapes a student's confidence, skills, and worldview. Parents deserve transparent fee and facility information; students deserve clear answers about eligibility, campus life, and academic fit."
-              />
-              <div className="mt-8 space-y-4">
-                <div className="rounded-2xl border border-beige-100 bg-white p-5">
-                  <div className="flex items-center gap-2.5 text-rose-600">
-                    <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <h3 className="font-serif text-xl font-semibold text-charcoal-900">
-                      Reassurance for Parents
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-charcoal-800/75">
-                    Review campus hostels, transport connectivity, safety,
-                    accreditation, and verified tuition disclosures in one
-                    place.
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-beige-100 bg-white p-5">
-                  <div className="flex items-center gap-2.5 text-rose-600">
-                    <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <h3 className="font-serif text-xl font-semibold text-charcoal-900">
-                      Direction for Students
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-charcoal-800/75">
-                    Compare universities side by side, explore authentic campus
-                    galleries, and ask questions directly before committing.
-                  </p>
-                </div>
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading
+            eyebrow="For Students & Parents"
+            title="A Decision Worth Making With Care."
+            description="Higher education shapes a student's confidence, skills, and worldview. Parents deserve transparent fee and facility information; students deserve clear answers about eligibility, campus life, and academic fit."
+          />
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-beige-100 bg-white p-6">
+              <div className="flex items-center gap-2.5 text-rose-600">
+                <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <h3 className="font-serif text-xl font-semibold text-charcoal-900">
+                  Reassurance for Parents
+                </h3>
               </div>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal-800/75">
+                Review campus hostels, transport connectivity, safety,
+                accreditation, and verified tuition disclosures in one place.
+              </p>
             </div>
-
-            <Reveal className="lg:col-span-6">
-              <ParallaxImage
-                src="/images/student-support.jpg"
-                alt="Students exploring higher education opportunities with academic support"
-                width={900}
-                height={675}
-                offset={14}
-                containerClassName="aspect-[4/3] rounded-3xl shadow-xl ring-1 ring-charcoal-900/10"
-                imageClassName="h-full w-full object-cover"
-              />
-            </Reveal>
+            <div className="rounded-2xl border border-beige-100 bg-white p-6">
+              <div className="flex items-center gap-2.5 text-rose-600">
+                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <h3 className="font-serif text-xl font-semibold text-charcoal-900">
+                  Direction for Students
+                </h3>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-charcoal-800/75">
+                Compare universities side by side, explore authentic campus
+                galleries, and ask questions directly before committing.
+              </p>
+            </div>
           </div>
         </div>
       </section>

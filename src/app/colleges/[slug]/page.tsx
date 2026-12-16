@@ -18,7 +18,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavouriteButton } from "@/components/colleges/FavouriteButton";
-import { GuruNanakProfileView } from "@/components/colleges/GuruNanakProfileView";
 import { JoyUniversityProfileView } from "@/components/colleges/JoyUniversityProfileView";
 import { KaveryProfileView } from "@/components/colleges/KaveryProfileView";
 import { SGUProfileView } from "@/components/colleges/SGUProfileView";
@@ -67,12 +66,6 @@ export default async function CollegeProfilePage({
 
   if (college.id === "col-05" && college.university_details) {
     return <SGUProfileView college={college} allColleges={allColleges} />;
-  }
-
-  if (college.id === "col-04" && college.university_details) {
-    return (
-      <GuruNanakProfileView college={college} allColleges={allColleges} />
-    );
   }
 
   if (college.id === "col-03" && college.university_details) {

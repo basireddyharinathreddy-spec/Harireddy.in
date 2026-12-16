@@ -19,14 +19,6 @@ import {
   JOY_VIDEO_ITEMS,
 } from "@/data/joyUniversity";
 import {
-  KAVERY_ADMISSION_RECORD,
-  KAVERY_COLLEGE_RECORD,
-  KAVERY_COURSE_FEES,
-  KAVERY_COURSES,
-  KAVERY_FACILITIES_RECORD,
-  KAVERY_GALLERY_ITEMS,
-} from "@/data/kaveryEngineeringCollege";
-import {
   SANDIP_ADMISSION_RECORD,
   SANDIP_COLLEGE_RECORD,
   SANDIP_COURSE_FEES,
@@ -405,40 +397,6 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
         notifications: parsed.notifications ?? [],
         admins: parsed.admins ?? createSeedDatabase().admins,
       };
-
-      const col06 = colleges.find((c) => c.id === "col-06");
-      if (col06 && col06.slug === "college-06") {
-        colleges = colleges.map((c) =>
-          c.id === "col-06" ? KAVERY_COLLEGE_RECORD : c
-        );
-        courses = [
-          ...courses.filter((c) => c.college_id !== "col-06"),
-          ...KAVERY_COURSES,
-        ];
-        const kaveryCourseIds = new Set(KAVERY_COURSES.map((c) => c.id));
-        course_fees = [
-          ...course_fees.filter(
-            (f) =>
-              !f.course_id.startsWith("fee-06-") &&
-              !f.course_id.startsWith("crs-06-") &&
-              !kaveryCourseIds.has(f.course_id)
-          ),
-          ...KAVERY_COURSE_FEES,
-        ];
-        admissions = [
-          ...admissions.filter((a) => a.college_id !== "col-06"),
-          KAVERY_ADMISSION_RECORD,
-        ];
-        facilities = [
-          ...facilities.filter((f) => f.college_id !== "col-06"),
-          KAVERY_FACILITIES_RECORD,
-        ];
-        college_gallery = [
-          ...college_gallery.filter((g) => g.college_id !== "col-06"),
-          ...KAVERY_GALLERY_ITEMS,
-        ];
-        migrated = true;
-      }
 
       if (migrated) {
         await writeDatabase(snapshot);

@@ -1,4 +1,4 @@
-import { UserRound } from "lucide-react";
+import { Phone, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CtaBanner } from "@/components/sections/CtaBanner";
@@ -24,6 +24,7 @@ const LEADERSHIP_TEAM: ReadonlyArray<{
   designation: string;
   initials: string;
   photo?: string;
+  phone?: string;
 }> = [
   {
     name: "S. R. Ashok Reddy",
@@ -36,18 +37,21 @@ const LEADERSHIP_TEAM: ReadonlyArray<{
     designation: "Director",
     initials: "JM",
     photo: "/images/leadership/mounish-reddy.jpg",
+    phone: "9391338388",
   },
   {
     name: "C. Vijayendra",
     designation: "Managing Director",
     initials: "CV",
     photo: "/images/leadership/vijayendra.jpg",
+    phone: "8106871482",
   },
   {
     name: "G. Hareesh Tej",
     designation: "Manager",
     initials: "GH",
     photo: "/images/leadership/hareesh-tej.jpg",
+    phone: "78422014510",
   },
 ];
 
@@ -75,39 +79,6 @@ export default function AboutPage() {
               {aboutPage.intro}
             </p>
           </Reveal>
-        </div>
-      </section>
-
-      {/* Who We Are */}
-      <section id="who-we-are" className="bg-white py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <SectionHeading
-                eyebrow="Our Identity"
-                title={aboutPage.whoWeAre.title}
-              />
-              <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-600 sm:text-lg">
-                {aboutPage.whoWeAre.paragraphs.map((p, index) => (
-                  <Reveal key={index} delay={index * 0.08}>
-                    <p>{p}</p>
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-
-            <Reveal className="lg:col-span-6">
-              <ParallaxImage
-                src="/images/about-mentorship.jpg"
-                alt="MYRA educational advisor consulting closely with a student"
-                width={900}
-                height={675}
-                offset={16}
-                containerClassName="aspect-[4/3] rounded-3xl shadow-xl ring-1 ring-navy-900/10"
-                imageClassName="h-full w-full object-cover"
-              />
-            </Reveal>
-          </div>
         </div>
       </section>
 
@@ -163,6 +134,15 @@ export default function AboutPage() {
                     <p className="font-nav mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-gold-600">
                       {leader.designation}
                     </p>
+                    {leader.phone && (
+                      <a
+                        href={`tel:+91${leader.phone}`}
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-navy-900/80 transition-colors hover:text-gold-600"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-gold-600" aria-hidden="true" />
+                        <span>{leader.phone}</span>
+                      </a>
+                    )}
                   </div>
                 </article>
               </StaggerItem>

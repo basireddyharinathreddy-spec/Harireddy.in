@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Reveal, TextReveal } from "@/components/ui/MotionPrimitives";
 import { siteConfig } from "@/data/siteConfig";
+import { getWhatsAppUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -27,12 +28,10 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
     typeof resolvedParams.subject === "string" ? resolvedParams.subject : "";
 
   const { contact, contactPage } = siteConfig;
-  const hasVerifiedWhatsapp = contact.whatsappNumberDigits.length >= 7;
-  const whatsappUrl = hasVerifiedWhatsapp
-    ? `https://wa.me/${contact.whatsappNumberDigits}?text=${encodeURIComponent(
-        contact.whatsappDefaultMessage
-      )}`
-    : null;
+  const whatsappUrl = getWhatsAppUrl(
+    contact.whatsappNumberDigits,
+    contact.whatsappDefaultMessage
+  );
 
   return (
     <>
@@ -147,8 +146,12 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                         <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                           Consultation Hours
                         </p>
-                        <p className="mt-0.5 text-slate-700">
-                          {contact.officeHours}
+                        <div className="mt-1 space-y-0.5 text-sm font-semibold text-navy-900">
+                          <p>Monday – Sunday</p>
+                          <p>9:00 AM – 6:00 PM</p>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                          Our education counsellors are available throughout the week to guide students and parents with personalised college admissions assistance.
                         </p>
                       </div>
                     </li>
@@ -161,6 +164,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                         href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label="Chat on WhatsApp with MYRA Educational Services"
                         className="flex w-full items-center justify-center gap-2.5 rounded-full bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-emerald-700"
                       >
                         <MessageCircle className="h-4 w-4" />

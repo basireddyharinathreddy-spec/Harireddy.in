@@ -117,12 +117,12 @@ export const siteConfig = {
       process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || ""
     ).replace(/\D/g, ""),
     whatsappDefaultMessage:
-      "Hello MYRA Educational Services, I would like to enquire about your educational services.",
+      "Hello MYRA Educational Services! I am interested in your college admission guidance services. I would like to know more about the available colleges, courses, admission process and counselling. Please assist me.",
     officeAddress:
       process.env.NEXT_PUBLIC_OFFICE_ADDRESS ||
       "3/886/1, Myra consultancy, YMR COLONY Bollavaram, Proddatur, Andhra Pradesh 516360",
     addressIsPlaceholder: false,
-    officeHours: "[Consultation Hours Placeholder]",
+    officeHours: "Monday – Sunday, 9:00 AM – 6:00 PM",
     googleMapsEmbedUrl: process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL || "",
     googleMapsDirectUrl:
       process.env.NEXT_PUBLIC_GOOGLE_MAPS_URL ||

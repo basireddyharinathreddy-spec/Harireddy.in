@@ -123,7 +123,9 @@ export const siteConfig = {
       "3/886/1, Myra consultancy, YMR COLONY Bollavaram, Proddatur, Andhra Pradesh 516360",
     addressIsPlaceholder: false,
     officeHours: "Monday – Sunday, 9:00 AM – 6:00 PM",
-    googleMapsEmbedUrl: process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL || "",
+    googleMapsEmbedUrl:
+      process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL ||
+      "https://maps.google.com/maps?q=3%2F886%2F1%2C+MYRA+Consultancy%2C+YMR+Colony%2C+Bollavaram%2C+Proddatur%2C+Andhra+Pradesh+516360&t=&z=16&ie=UTF8&iwloc=&output=embed",
     googleMapsDirectUrl:
       process.env.NEXT_PUBLIC_GOOGLE_MAPS_URL ||
       "https://www.google.com/maps/search/?api=1&query=3%2F886%2F1%2C+Myra+consultancy%2C+YMR+COLONY+Bollavaram%2C+Proddatur%2C+Andhra+Pradesh+516360",

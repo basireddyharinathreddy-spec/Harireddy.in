@@ -221,21 +221,27 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                       className="h-64 w-full border-0"
                     />
                   ) : (
-                    <div className="flex h-56 flex-col items-center justify-center bg-surface-50 p-6 text-center">
+                    <div className="flex flex-col items-center justify-center bg-surface-50 p-6 text-center">
                       <div className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900/8 text-navy-900">
                         <MapPin className="h-5 w-5" />
                       </div>
                       <p className="mt-3 text-sm font-semibold text-navy-900">
-                        Office Map Placeholder
+                        MYRA Educational Services
                       </p>
                       <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-600">
-                        Configure{" "}
-                        <code className="rounded bg-white px-1 py-0.5 text-[11px]">
-                          NEXT_PUBLIC_GOOGLE_MAPS_EMBED_URL
-                        </code>{" "}
-                        in <code className="text-[11px]">.env.local</code> once
-                        your verified office pin is ready.
+                        {contact.officeAddress}
                       </p>
+                      {contact.googleMapsDirectUrl && (
+                        <a
+                          href={contact.googleMapsDirectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-royal-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-royal-800"
+                        >
+                          <span>Get Directions</span>
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>

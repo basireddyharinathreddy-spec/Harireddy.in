@@ -89,8 +89,15 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 function getSessionSecret(): string {
-  const secret = process.env.ADMIN_SESSION_SECRET || process.env.STAFF_SESSION_SECRET;
+  const raw = process.env.ADMIN_SESSION_SECRET || process.env.STAFF_SESSION_SECRET;
+  const secret = raw?.trim();
   if (!secret || secret.length < 16) {
+    console.error("[AdminAuth] Session secret check failed", {
+      hasAdminSessionSecret: Boolean(process.env.ADMIN_SESSION_SECRET),
+      hasStaffSessionSecret: Boolean(process.env.STAFF_SESSION_SECRET),
+      meetsMinLength: Boolean(secret && secret.length >= 16),
+      vercelEnv: process.env.VERCEL_ENV || "local",
+    });
     throw new Error("ADMIN_SESSION_SECRET is not configured.");
   }
   return secret;

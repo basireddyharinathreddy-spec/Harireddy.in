@@ -155,29 +155,52 @@ export async function writeAdminStore(store: AdminStore): Promise<void> {
 
 export async function ensureBootstrapSuperAdmin(): Promise<AdminStore> {
   const store = await readAdminStore();
-  if (store.users.length > 0) {
-    return store;
-  }
   const envEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const envPassword = process.env.ADMIN_PASSWORD;
+
   if (!envEmail || !envPassword) {
     return store;
   }
-  const superAdmin: AdminUserRecord = {
-    id: `adm_${randomBytes(6).toString("hex")}`,
-    email: envEmail,
-    name: "MYRA Super Admin",
-    role: "SUPER_ADMIN",
-    passwordHash: hashPassword(envPassword),
-    active: true,
-    createdAt: new Date().toISOString(),
-  };
-  const updated: AdminStore = {
-    users: [superAdmin],
-    logs: store.logs,
-  };
-  await writeAdminStore(updated);
-  return updated;
+
+  const existingSuperAdmin = store.users.find((u) => u.role === "SUPER_ADMIN");
+
+  if (!existingSuperAdmin) {
+    const superAdmin: AdminUserRecord = {
+      id: `adm_${randomBytes(6).toString("hex")}`,
+      email: envEmail,
+      name: "MYRA Super Admin",
+      role: "SUPER_ADMIN",
+      passwordHash: hashPassword(envPassword),
+      active: true,
+      createdAt: new Date().toISOString(),
+    };
+    const updated: AdminStore = {
+      users: [superAdmin, ...store.users],
+      logs: store.logs,
+    };
+    try {
+      await writeAdminStore(updated);
+    } catch {
+      // Allow in-memory auth if filesystem is read-only (e.g., serverless)
+    }
+    return updated;
+  }
+
+  const emailChanged = existingSuperAdmin.email.toLowerCase() !== envEmail;
+  const passwordChanged = !verifyPassword(envPassword, existingSuperAdmin.passwordHash);
+
+  if (emailChanged || passwordChanged) {
+    existingSuperAdmin.email = envEmail;
+    existingSuperAdmin.passwordHash = hashPassword(envPassword);
+    existingSuperAdmin.active = true;
+    try {
+      await writeAdminStore(store);
+    } catch {
+      // Allow in-memory auth if filesystem is read-only (e.g., serverless)
+    }
+  }
+
+  return store;
 }
 
 export async function appendAdminLog(

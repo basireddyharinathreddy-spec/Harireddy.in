@@ -63,6 +63,13 @@ export async function POST(request: Request) {
     const user = store.users.find((u) => u.email.toLowerCase() === email);
 
     if (!user || !user.active || !verifyPassword(password, user.passwordHash)) {
+      console.warn("[AdminAuth] 401 login rejected", {
+        hasEnvEmail: Boolean(process.env.ADMIN_EMAIL?.trim()),
+        hasEnvPassword: Boolean(process.env.ADMIN_PASSWORD),
+        userFound: Boolean(user),
+        userActive: user?.active ?? false,
+        passwordMatched: user ? verifyPassword(password, user.passwordHash) : false,
+      });
       recordFailedLogin(ip);
       return NextResponse.json(
         { ok: false, error: "Invalid administrator credentials." },
@@ -72,7 +79,11 @@ export async function POST(request: Request) {
 
     clearLoginRateLimit(ip);
     user.lastLoginAt = new Date().toISOString();
-    await writeAdminStore(store);
+    try {
+      await writeAdminStore(store);
+    } catch {
+      // Ignore write errors on read-only serverless filesystems
+    }
 
     const session = {
       userId: user.id,
@@ -83,7 +94,11 @@ export async function POST(request: Request) {
     };
 
     const token = signAdminToken(session);
-    await appendAdminLog(session, "LOGIN", "Admin Portal", "Administrator signed in");
+    try {
+      await appendAdminLog(session, "LOGIN", "Admin Portal", "Administrator signed in");
+    } catch {
+      // Ignore log write errors on read-only serverless filesystems
+    }
 
     const response = NextResponse.json({
       ok: true,
@@ -116,7 +131,11 @@ export async function POST(request: Request) {
 export async function DELETE() {
   const session = await getAdminSession();
   if (session) {
-    await appendAdminLog(session, "LOGOUT", "Admin Portal", "Administrator signed out");
+    try {
+      await appendAdminLog(session, "LOGOUT", "Admin Portal", "Administrator signed out");
+    } catch {
+      // Ignore log write errors on read-only serverless filesystems
+    }
   }
   const response = NextResponse.json({ ok: true });
   response.cookies.set(getAdminCookieName(), "", {

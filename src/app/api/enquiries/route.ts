@@ -126,45 +126,42 @@ export async function POST(request: Request) {
       enquiry_source: enquirySource,
     });
 
-    // Optional SMTP forwarding if configured (never blocks or fails saved enquiry)
-    const emailResult = await sendMyraNotificationEmail({
-      subject: `[MYRA Student Enquiry ${record.reference_id}] ${record.interested_college_name}`,
-      replyTo: email,
-      text: [
-        `Enquiry ID: ${record.reference_id}`,
-        `Submission: ${record.submission_date} ${record.submission_time}`,
-        `Student: ${studentName}`,
-        `Parent: ${parentName || "Not specified"}`,
-        `Mobile: ${mobileNumber}`,
-        `WhatsApp: ${whatsappNumber || "Not specified"}`,
-        `Email: ${email}`,
-        `Location: ${combinedLocation}`,
-        `College: ${record.interested_college_name}`,
-        `School: ${record.preferred_school || "Not specified"}`,
-        `Course: ${record.interested_course_name}`,
-        `Qualification: ${qualification || "Not specified"} (${yearOfPassing || "N/A"})`,
-        `Enquiry Type: ${enquiryType}`,
-        "",
-        message,
-      ].join("\n"),
-    });
-
-    if (!emailResult.ok) {
-      return NextResponse.json(
-        {
-          ok: false,
-          referenceId: record.reference_id,
-          error:
-            emailResult.error ||
-            "Your enquiry was saved, but the notification email could not be delivered.",
-        },
-        { status: emailResult.configured ? 502 : 503 }
-      );
+    // Optional email notification if configured (never blocks or fails saved enquiry)
+    let emailSent = false;
+    try {
+      const emailResult = await sendMyraNotificationEmail({
+        subject: `[MYRA Student Enquiry ${record.reference_id}] ${record.interested_college_name}`,
+        replyTo: email,
+        text: [
+          `Enquiry ID: ${record.reference_id}`,
+          `Submission: ${record.submission_date} ${record.submission_time}`,
+          `Student: ${studentName}`,
+          `Parent: ${parentName || "Not specified"}`,
+          `Mobile: ${mobileNumber}`,
+          `WhatsApp: ${whatsappNumber || "Not specified"}`,
+          `Email: ${email}`,
+          `Location: ${combinedLocation}`,
+          `College: ${record.interested_college_name}`,
+          `School: ${record.preferred_school || "Not specified"}`,
+          `Course: ${record.interested_course_name}`,
+          `Qualification: ${qualification || "Not specified"} (${yearOfPassing || "N/A"})`,
+          `Enquiry Type: ${enquiryType}`,
+          "",
+          message,
+        ].join("\n"),
+      });
+      emailSent = emailResult.ok;
+      if (!emailResult.ok) {
+        console.warn("[Enquiries] Optional email notification skipped/failed:", emailResult.error);
+      }
+    } catch (emailErr) {
+      console.warn("[Enquiries] Optional email notification error:", emailErr);
     }
 
     return NextResponse.json({
       ok: true,
       referenceId: record.reference_id,
+      emailSent,
       message:
         "Thank you for choosing MYRA Educational Services. Your enquiry has been successfully received. Our counselling team will contact you shortly.",
     });

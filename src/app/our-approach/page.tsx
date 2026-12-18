@@ -49,38 +49,7 @@ export default function OurApproachPage() {
       {/* Core Principles */}
       <section className="bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <SectionHeading
-                eyebrow="Philosophy"
-                title="Calm, Structured, Student-First"
-                description="Every section here is editable so MYRA Educational Services can present its confirmed consultation methodology and standards."
-              />
-              <Reveal delay={0.1} className="mt-8">
-                <Link
-                  href="/contact"
-                  className="font-nav group inline-flex items-center gap-2.5 rounded-full bg-charcoal-900 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-all hover:bg-rose-600"
-                >
-                  <span>Connect With Us</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </Reveal>
-            </div>
-
-            <Reveal className="lg:col-span-6">
-              <ParallaxImage
-                src={ourApproachPage.image}
-                alt={ourApproachPage.imageAlt}
-                width={900}
-                height={675}
-                offset={16}
-                containerClassName="aspect-[4/3] rounded-3xl shadow-xl ring-1 ring-charcoal-900/10"
-                imageClassName="h-full w-full object-cover"
-              />
-            </Reveal>
-          </div>
-
-          <StaggerContainer className="mt-16 grid gap-8 lg:grid-cols-3">
+          <StaggerContainer className="grid gap-8 lg:grid-cols-3">
             {ourApproachPage.principles.map((principle) => (
               <StaggerItem key={principle.id}>
                 <article className="flex h-full flex-col justify-between rounded-3xl border border-beige-100 bg-ivory-50 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-rose-500/45 hover:bg-white hover:shadow-xl">

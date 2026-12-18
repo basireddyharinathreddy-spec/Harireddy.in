@@ -260,30 +260,30 @@ export const siteConfig = {
       steps: [
         {
           step: "01",
-          title: "Understand Your Goals",
+          title: "Discover Your Aspirations",
           description:
-            "[Editable Step 01] Listening closely to academic interests, background, and future ambitions.",
+            "We begin by understanding your academic interests, personal strengths, career ambitions, and the future you envision.",
           icon: "target",
         },
         {
           step: "02",
-          title: "Thoughtful Guidance",
+          title: "Receive Expert Guidance",
           description:
-            "[Editable Step 02] Reviewing options clearly with structured, student-first perspective.",
+            "Explore carefully evaluated colleges and courses with clear information, personalized guidance, and a student-first approach.",
           icon: "lightbulb",
         },
         {
           step: "03",
-          title: "Explore Opportunities",
+          title: "Find Your Right Opportunity",
           description:
-            "[Editable Step 03] Identifying suitable educational pathways and preparation priorities.",
+            "Discover suitable educational pathways by comparing courses, specialisations, eligibility, and admission opportunities.",
           icon: "bookOpen",
         },
         {
           step: "04",
-          title: "Move Forward Confidently",
+          title: "Begin Your Future with Confidence",
           description:
-            "[Editable Step 04] Taking organized next steps supported by attentive follow-through.",
+            "Move ahead with a clear admission plan, organized next steps, and continued support from the MYRA team.",
           icon: "graduationCap",
         },
       ] satisfies ProcessStep[],
@@ -524,11 +524,11 @@ export const siteConfig = {
         title: "Listening Before Advising",
         icon: "compass",
         description:
-          "[Editable Principle Placeholder] Every educational journey is unique. We begin by understanding your goals, questions, and timeline.",
+          "Understanding Your Dreams Before Shaping Your Future — Every student's aspirations, academic journey, and ambitions are different. We take the time to understand your goals, listen to your concerns, and recognize your priorities before recommending the right educational path.",
         highlights: [
-          "[Editable Highlight — Student goal discovery]",
-          "[Editable Highlight — Academic background context]",
-          "[Editable Highlight — Family & personal priorities]",
+          "Understanding Your Career Aspirations",
+          "Evaluating Your Academic Background",
+          "Considering Family Expectations & Priorities",
         ],
       },
       {
@@ -536,11 +536,11 @@ export const siteConfig = {
         title: "Clarity Over Complexity",
         icon: "bookOpen",
         description:
-          "[Editable Principle Placeholder] Breaking down educational decisions into calm, understandable stages without unnecessary jargon.",
+          "Making Important Decisions Easier and Smarter — Choosing a college is a major life decision. We simplify the admission journey by presenting relevant opportunities, clear comparisons, and practical guidance so students and parents can make informed decisions with confidence.",
         highlights: [
-          "[Editable Highlight — Transparent option comparison]",
-          "[Editable Highlight — Organized readiness checklists]",
-          "[Editable Highlight — Realistic timeline awareness]",
+          "Clear College & Course Comparisons",
+          "Step-by-Step Admission Guidance",
+          "Transparent Admission Timelines",
         ],
       },
       {
@@ -548,11 +548,11 @@ export const siteConfig = {
         title: "Integrity at Every Step",
         icon: "shieldCheck",
         description:
-          "[Editable Principle Placeholder] Honest, student-first guidance focused on long-term educational fit and personal growth.",
+          "Your Future Deserves Honest Guidance — We believe trust is the foundation of every successful educational journey. Our approach focuses on transparent information, student-first recommendations, and consistent support to help you make decisions that truly align with your future.",
         highlights: [
-          "[Editable Highlight — Unbiased recommendations]",
-          "[Editable Highlight — Confidential student communication]",
-          "[Editable Highlight — Dependable follow-up]",
+          "Honest & Student-Centred Recommendations",
+          "Private & Respectful Communication",
+          "Dedicated Guidance & Continued Support",
         ],
       },
     ],

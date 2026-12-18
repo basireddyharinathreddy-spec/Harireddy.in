@@ -220,36 +220,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Our Approach to Educational Excellence */}
-      <section className="bg-white py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Methodology"
-            title={aboutPage.approach.title}
-            description={aboutPage.approach.description}
-            align="center"
-          />
-
-          <StaggerContainer className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {aboutPage.approach.pillars.map((pillar) => (
-              <StaggerItem key={pillar.step}>
-                <div className="h-full rounded-2xl border border-slate-200 bg-surface-50 p-8 transition-all duration-300 hover:border-gold-500/40 hover:bg-white hover:shadow-lg">
-                  <span className="font-serif text-3xl font-semibold text-gold-600">
-                    {pillar.step}
-                  </span>
-                  <h3 className="mt-4 text-xl font-semibold text-navy-900">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                    {pillar.description}
-                  </p>
-                </div>
-              </StaggerItem>
-            ))}
-          </StaggerContainer>
-        </div>
-      </section>
-
       {/* Our Events & Activities */}
       <section
         id="events-activities"

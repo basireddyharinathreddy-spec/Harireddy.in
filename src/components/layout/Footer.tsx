@@ -65,6 +65,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/techverse"
+                  className="text-[#AEB7C4] transition-colors hover:text-white"
+                >
+                  MYRA TechVerse
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/courses"
                   className="text-[#AEB7C4] transition-colors hover:text-white"
                 >
@@ -89,10 +97,34 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/techverse#programs"
+                  className="text-[#AEB7C4] transition-colors hover:text-white"
+                >
+                  Technology Programs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/techverse#free-training"
+                  className="text-[#AEB7C4] transition-colors hover:text-white"
+                >
+                  Free Student Training
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/techverse#professional-courses"
+                  className="text-[#AEB7C4] transition-colors hover:text-white"
+                >
+                  Professional Courses
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/contact"
                   className="text-[#AEB7C4] transition-colors hover:text-white"
                 >
-                  Contact Us
+                  Contact MYRA
                 </Link>
               </li>
             </ul>

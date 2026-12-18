@@ -55,6 +55,7 @@ const NAV_ENTRIES: NavEntry[] = [
     ],
   },
   { id: "courses", label: "Courses", href: "/courses" },
+  { id: "techverse", label: "MYRA TechVerse", href: "/techverse" },
   {
     id: "about",
     label: "About MYRA",
@@ -69,11 +70,6 @@ const NAV_ENTRIES: NavEntry[] = [
         label: "Our Approach",
         href: "/our-approach",
         description: "How we guide students and families",
-      },
-      {
-        label: "Services",
-        href: "/services",
-        description: "Counselling and admission guidance",
       },
       {
         label: "Admissions Hub",

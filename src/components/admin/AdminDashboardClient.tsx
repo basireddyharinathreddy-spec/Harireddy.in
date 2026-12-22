@@ -77,6 +77,11 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
 
   const [enquirySearch, setEnquirySearch] = useState("");
   const [enquiryStatusFilter, setEnquiryStatusFilter] = useState("All");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [selectedEnquiry, setSelectedEnquiry] = useState<EnquiryRecord | null>(null);
+  const [detailNotes, setDetailNotes] = useState("");
+  const [detailFollowUp, setDetailFollowUp] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
 
   // New Admin User form (Super Admin only)
@@ -158,6 +163,45 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
     });
     setSavingId(null);
     if (res.ok) {
+      const data = (await res.json()) as { enquiry?: EnquiryRecord };
+      if (data.enquiry && selectedEnquiry?.id === id) {
+        setSelectedEnquiry(data.enquiry);
+      }
+      await Promise.all([loadEnquiries(), loadOverview(), loadLogs()]);
+    }
+  }
+
+  async function handleSaveEnquiryDetails(id: string) {
+    setSavingId(id);
+    const res = await fetch("/api/admin/enquiries", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        notes: detailNotes.trim() || undefined,
+        follow_up_date: detailFollowUp || undefined,
+      }),
+    });
+    setSavingId(null);
+    if (res.ok) {
+      const data = (await res.json()) as { enquiry?: EnquiryRecord };
+      if (data.enquiry) setSelectedEnquiry(data.enquiry);
+      setDetailNotes("");
+      await Promise.all([loadEnquiries(), loadOverview(), loadLogs()]);
+    }
+  }
+
+  async function handleDeleteEnquiry(id: string, referenceId: string) {
+    if (!window.confirm(`Permanently delete enquiry ${referenceId}? This cannot be undone.`)) {
+      return;
+    }
+    setSavingId(id);
+    const res = await fetch(`/api/admin/enquiries?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    setSavingId(null);
+    if (res.ok) {
+      if (selectedEnquiry?.id === id) setSelectedEnquiry(null);
       await Promise.all([loadEnquiries(), loadOverview(), loadLogs()]);
     }
   }
@@ -350,18 +394,27 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { label: "Total Enquiries", value: stats?.totalEnquiries ?? 0 },
-                { label: "New Enquiries", value: stats?.newEnquiries ?? 0 },
-                { label: "Follow-up Enquiries", value: stats?.followUpEnquiries ?? 0 },
-                { label: "Converted Enquiries", value: stats?.convertedEnquiries ?? 0 },
-                { label: "Contacted Enquiries", value: stats?.contactedEnquiries ?? 0 },
-                { label: "Total Colleges", value: stats?.totalColleges ?? 0 },
-                { label: "Total Courses", value: stats?.totalCourses ?? 0 },
-                { label: "TechVerse Tracks", value: stats?.totalTechVersePrograms ?? TECH_PROGRAMS.length },
+                { label: "Total Enquiries", value: stats?.totalEnquiries ?? 0, filter: "All" },
+                { label: "New Enquiries", value: stats?.newEnquiries ?? 0, filter: "NEW" },
+                { label: "Follow-up Enquiries", value: stats?.followUpEnquiries ?? 0, filter: "FOLLOW-UP REQUIRED" },
+                { label: "Converted Enquiries", value: stats?.convertedEnquiries ?? 0, filter: "COMPLETED" },
+                { label: "Contacted Enquiries", value: stats?.contactedEnquiries ?? 0, filter: "CONTACTED" },
+                { label: "Total Colleges", value: stats?.totalColleges ?? 0, filter: null },
+                { label: "Total Courses", value: stats?.totalCourses ?? 0, filter: null },
+                { label: "TechVerse Tracks", value: stats?.totalTechVersePrograms ?? TECH_PROGRAMS.length, filter: null },
               ].map((card) => (
-                <div
+                <button
                   key={card.label}
-                  className="rounded-2xl border border-beige-100 bg-white p-5 shadow-2xs"
+                  type="button"
+                  onClick={() => {
+                    if (card.filter !== null) {
+                      setEnquiryStatusFilter(card.filter);
+                      setActiveTab("enquiries");
+                    }
+                  }}
+                  className={`rounded-2xl border border-beige-100 bg-white p-5 text-left shadow-2xs transition ${
+                    card.filter !== null ? "cursor-pointer hover:border-rose-300 hover:shadow-sm" : "cursor-default"
+                  }`}
                 >
                   <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-800/65">
                     {card.label}
@@ -369,7 +422,7 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
                   <p className="mt-2 font-serif text-3xl font-semibold text-charcoal-900">
                     {card.value}
                   </p>
-                </div>
+                </button>
               ))}
             </div>
 
@@ -449,29 +502,59 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
                 <option value="NOT INTERESTED">NOT INTERESTED</option>
                 <option value="CANCELLED">CANCELLED</option>
               </select>
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                aria-label="Filter from date"
+                className="rounded-xl border border-beige-100 bg-ivory-50 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+              />
+              <input
+                type="date"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                aria-label="Filter to date"
+                className="rounded-xl border border-beige-100 bg-ivory-50 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+              />
             </div>
 
             <div className="overflow-x-auto rounded-2xl border border-beige-100 bg-white">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-beige-100 bg-ivory-50 text-xs uppercase tracking-wider text-charcoal-800/70">
                   <tr>
+                    <th className="px-4 py-3">Reference</th>
                     <th className="px-4 py-3">Student</th>
-                    <th className="px-4 py-3">Phone</th>
+                    <th className="px-4 py-3">Mobile</th>
                     <th className="px-4 py-3">College / Course</th>
+                    <th className="px-4 py-3">City</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-beige-100">
-                  {filteredEnquiries.length === 0 ? (
+                  {filteredEnquiries.filter((e) => {
+                    if (dateFrom && new Date(e.created_at) < new Date(dateFrom)) return false;
+                    if (dateTo && new Date(e.created_at) > new Date(`${dateTo}T23:59:59.999Z`)) return false;
+                    return true;
+                  }).length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-charcoal-800/70">
+                      <td colSpan={8} className="px-4 py-8 text-center text-charcoal-800/70">
                         No enquiries match the current filter.
                       </td>
                     </tr>
                   ) : (
-                    filteredEnquiries.map((enq) => (
+                    filteredEnquiries
+                      .filter((e) => {
+                        if (dateFrom && new Date(e.created_at) < new Date(dateFrom)) return false;
+                        if (dateTo && new Date(e.created_at) > new Date(`${dateTo}T23:59:59.999Z`)) return false;
+                        return true;
+                      })
+                      .map((enq) => (
                       <tr key={enq.id} className="hover:bg-ivory-50/60">
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-charcoal-900">
+                          {enq.reference_id}
+                        </td>
                         <td className="px-4 py-3">
                           <p className="font-semibold text-charcoal-900">{enq.student_name}</p>
                           <p className="text-xs text-charcoal-800/65">{enq.email}</p>
@@ -480,6 +563,9 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
                         <td className="px-4 py-3">
                           <p className="font-medium text-charcoal-900">{enq.interested_college_name}</p>
                           <p className="text-xs text-charcoal-800/65">{enq.interested_course_name}</p>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-charcoal-800/80">
+                          {enq.city || enq.location || "—"}
                         </td>
                         <td className="px-4 py-3">
                           <select
@@ -503,6 +589,19 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
                         </td>
                         <td className="px-4 py-3 text-xs text-charcoal-800/65">
                           {new Date(enq.created_at).toLocaleDateString()}
+                        </td>
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedEnquiry(enq);
+                              setDetailFollowUp(enq.follow_up_date || "");
+                              setDetailNotes("");
+                            }}
+                            className="rounded-lg border border-beige-100 bg-ivory-50 px-3 py-1 text-xs font-semibold text-charcoal-900 hover:bg-charcoal-900 hover:text-white"
+                          >
+                            View Details
+                          </button>
                         </td>
                       </tr>
                     ))
@@ -783,6 +882,149 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+        {selectedEnquiry && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal-950/60 p-4">
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-beige-100 bg-white p-6 shadow-xl">
+              <div className="flex items-start justify-between gap-4 border-b border-beige-100 pb-4">
+                <div>
+                  <p className="font-mono text-xs font-semibold text-rose-600">
+                    {selectedEnquiry.reference_id}
+                  </p>
+                  <h2 className="mt-1 font-serif text-2xl font-semibold text-charcoal-900">
+                    {selectedEnquiry.student_name}
+                  </h2>
+                  <p className="text-xs text-charcoal-800/65">
+                    Submitted {new Date(selectedEnquiry.created_at).toLocaleString()}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEnquiry(null)}
+                  className="rounded-lg p-1.5 text-charcoal-800 hover:bg-ivory-50"
+                  aria-label="Close details"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                <div>
+                  <p className="text-xs font-semibold uppercase text-charcoal-800/60">Mobile</p>
+                  <p className="font-medium text-charcoal-900">{selectedEnquiry.mobile_number}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-charcoal-800/60">Email</p>
+                  <p className="font-medium text-charcoal-900">{selectedEnquiry.email}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-charcoal-800/60">College Interested</p>
+                  <p className="font-medium text-charcoal-900">{selectedEnquiry.interested_college_name}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-charcoal-800/60">Course Interested</p>
+                  <p className="font-medium text-charcoal-900">{selectedEnquiry.interested_course_name}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-charcoal-800/60">City / Location</p>
+                  <p className="font-medium text-charcoal-900">{selectedEnquiry.city || selectedEnquiry.location || "—"}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-charcoal-800/60">Qualification</p>
+                  <p className="font-medium text-charcoal-900">{selectedEnquiry.qualification || "—"}</p>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-xl bg-ivory-50 p-3.5 text-sm">
+                <p className="text-xs font-semibold uppercase text-charcoal-800/60">Student Message</p>
+                <p className="mt-1 whitespace-pre-wrap text-charcoal-900">{selectedEnquiry.message}</p>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a
+                  href={`tel:${selectedEnquiry.mobile_number}`}
+                  className="rounded-lg bg-charcoal-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-600"
+                >
+                  Call Student
+                </a>
+                <a
+                  href={`mailto:${selectedEnquiry.email}`}
+                  className="rounded-lg border border-beige-100 bg-ivory-50 px-3 py-1.5 text-xs font-semibold text-charcoal-900 hover:bg-beige-100"
+                >
+                  Email Student
+                </a>
+              </div>
+
+              <div className="mt-5 space-y-3 border-t border-beige-100 pt-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-charcoal-800/65">
+                      Follow-up Date
+                    </label>
+                    <input
+                      type="date"
+                      value={detailFollowUp}
+                      onChange={(e) => setDetailFollowUp(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-beige-100 bg-ivory-50 px-3 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-charcoal-800/65">
+                      Status
+                    </label>
+                    <select
+                      value={selectedEnquiry.status}
+                      disabled={savingId === selectedEnquiry.id}
+                      onChange={(e) =>
+                        handleEnquiryStatusChange(selectedEnquiry.id, e.target.value as EnquiryStatus)
+                      }
+                      className="mt-1 w-full rounded-xl border border-beige-100 bg-ivory-50 px-3 py-2 text-sm font-semibold"
+                    >
+                      <option value="NEW">NEW</option>
+                      <option value="CONTACTED">CONTACTED</option>
+                      <option value="COUNSELLING">COUNSELLING</option>
+                      <option value="INTERESTED">INTERESTED</option>
+                      <option value="APPLICATION ASSISTANCE">APPLICATION ASSISTANCE</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                      <option value="FOLLOW-UP REQUIRED">FOLLOW-UP REQUIRED</option>
+                      <option value="NOT INTERESTED">NOT INTERESTED</option>
+                      <option value="CANCELLED">CANCELLED</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-charcoal-800/65">
+                    Add Counselling Note
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={detailNotes}
+                    onChange={(e) => setDetailNotes(e.target.value)}
+                    placeholder="Enter counselling notes or follow-up summary..."
+                    className="mt-1 w-full rounded-xl border border-beige-100 bg-ivory-50 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    disabled={savingId === selectedEnquiry.id}
+                    onClick={() => handleSaveEnquiryDetails(selectedEnquiry.id)}
+                    className="rounded-full bg-charcoal-900 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-rose-600 disabled:opacity-50"
+                  >
+                    {savingId === selectedEnquiry.id ? "Saving..." : "Save Notes & Follow-up"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingId === selectedEnquiry.id}
+                    onClick={() => handleDeleteEnquiry(selectedEnquiry.id, selectedEnquiry.reference_id)}
+                    className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-red-700 hover:bg-red-100 disabled:opacity-50"
+                  >
+                    Delete Enquiry
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         )}

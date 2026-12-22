@@ -16,6 +16,10 @@ import { siteConfig } from "@/data/siteConfig";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.seo.siteUrl),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: siteConfig.seo.defaultTitle,
     template: "%s | MYRA Educational Services",

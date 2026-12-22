@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/services",
     "/our-approach",
     "/student-support",
+    "/techverse",
     "/contact",
     "/privacy-policy",
     "/terms-and-conditions",

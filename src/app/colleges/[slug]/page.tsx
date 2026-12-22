@@ -21,6 +21,7 @@ import { FavouriteButton } from "@/components/colleges/FavouriteButton";
 import { JoyUniversityProfileView } from "@/components/colleges/JoyUniversityProfileView";
 import { KaveryProfileView } from "@/components/colleges/KaveryProfileView";
 import { SGUProfileView } from "@/components/colleges/SGUProfileView";
+import { SJUProfileView } from "@/components/colleges/SJUProfileView";
 import { SanskritiUniversityProfileView } from "@/components/colleges/SanskritiUniversityProfileView";
 import { UniversityProfileView } from "@/components/colleges/UniversityProfileView";
 import { StudentEnquiryForm } from "@/components/enquiries/StudentEnquiryForm";
@@ -41,6 +42,25 @@ export async function generateMetadata({
   if (!college) {
     return { title: "College Not Found" };
   }
+  if (college.slug === "st-joseph-university") {
+    return {
+      title:
+        "St. Joseph University Chennai – Courses, Fees, Admissions & Placements | MYRA",
+      description:
+        "Explore St. Joseph University (SJU), Chennai (DMI Foundations) at Palanchur, NH-48. View verified UG & PG courses, eligibility, campus facilities, and enquire through MYRA Educational Services.",
+      alternates: {
+        canonical: "/colleges/st-joseph-university",
+      },
+      openGraph: {
+        title:
+          "St. Joseph University Chennai – Courses, Fees, Admissions & Placements | MYRA",
+        description:
+          "Explore St. Joseph University (SJU), Chennai (DMI Foundations) at Palanchur, NH-48. Enquire through MYRA Educational Services.",
+        url: "/colleges/st-joseph-university",
+        type: "website",
+      },
+    };
+  }
   return {
     title: college.name,
     description: college.short_description,
@@ -58,6 +78,10 @@ export default async function CollegeProfilePage({
 
   if (!college) {
     notFound();
+  }
+
+  if (college.id === "col-07" && college.university_details) {
+    return <SJUProfileView college={college} allColleges={allColleges} />;
   }
 
   if (college.id === "col-06") {

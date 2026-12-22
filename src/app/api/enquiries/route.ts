@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createEnquiry, readDatabase } from "@/lib/db";
 import { sendMyraNotificationEmail } from "@/lib/mailer";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 interface EnquiryPayload {
   studentName?: unknown;
@@ -31,6 +32,18 @@ function clean(value: unknown, max = 300): string {
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rate = checkRateLimit(`enquiry:${ip}`, 10, 15 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Too many enquiry submissions. Please try again in ${rate.retryAfterSec ?? 60} seconds.`,
+      },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await request.json()) as EnquiryPayload;
 

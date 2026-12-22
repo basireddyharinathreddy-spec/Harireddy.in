@@ -2,6 +2,7 @@ import { mkdir, appendFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 interface ContactPayload {
   fullName?: unknown;
@@ -35,6 +36,18 @@ function generateReferenceId(): string {
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rate = checkRateLimit(`contact:${ip}`, 10, 15 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Too many requests. Please try again in ${rate.retryAfterSec ?? 60} seconds.`,
+      },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await request.json()) as ContactPayload;
 

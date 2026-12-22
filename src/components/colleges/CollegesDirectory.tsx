@@ -24,6 +24,7 @@ const COLLEGE_LOGOS: Record<string, string> = {
   "col-02": "/images/joy/logo.png",
   "col-03": "/images/sanskriti/logo.png",
   "col-05": "/images/sgu/logo.png",
+  "col-07": "/images/sju/logo.png",
 };
 
 export function CollegesDirectory({ colleges }: CollegesDirectoryProps) {

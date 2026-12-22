@@ -47,6 +47,13 @@ import {
   SGU_VIDEO_ITEMS,
 } from "@/data/sanjayGhodawatUniversity";
 import { createSeedDatabase } from "@/data/seedColleges";
+import {
+  isSupabaseConfigured,
+  supabaseDeleteEnquiry,
+  supabaseFetchEnquiries,
+  supabaseInsertEnquiry,
+  supabaseUpdateEnquiryStatus,
+} from "@/lib/supabase";
 import type {
   AdminNotification,
   AdmissionRecord,
@@ -373,7 +380,7 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
         migrated = true;
       }
 
-      const enquiries: EnquiryRecord[] = (parsed.enquiries ?? []).map((enq) => ({
+      const localEnquiries: EnquiryRecord[] = (parsed.enquiries ?? []).map((enq) => ({
         ...enq,
         status: normalizeStatus(enq.status),
         history: enq.history ?? [
@@ -384,6 +391,36 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
           },
         ],
       }));
+
+      let enquiries = localEnquiries;
+      if (isSupabaseConfigured()) {
+        const data = await supabaseFetchEnquiries();
+        if (Array.isArray(data)) {
+          enquiries = data.map((row) => ({
+            id: String(row.id),
+            reference_id: String(row.reference_id || ""),
+            student_name: String(row.student_name || ""),
+            mobile_number: String(row.mobile_number || ""),
+            email: String(row.email || ""),
+            interested_college_id: row.interested_college_id ? String(row.interested_college_id) : null,
+            interested_college_name: String(row.interested_college_name || "General / Undecided"),
+            interested_course_id: row.interested_course_id ? String(row.interested_course_id) : null,
+            interested_course_name: String(row.interested_course_name || "General / Undecided"),
+            qualification: String(row.qualification || ""),
+            location: String(row.location || ""),
+            message: String(row.message || ""),
+            status: normalizeStatus(typeof row.status === "string" ? row.status : undefined),
+            created_at: String(row.created_at || new Date().toISOString()),
+            history: [
+              {
+                timestamp: String(row.created_at || new Date().toISOString()),
+                action: "Enquiry Submitted",
+                by: "Student",
+              },
+            ],
+          }));
+        }
+      }
 
       const snapshot: DatabaseSnapshot = {
         colleges,
@@ -543,7 +580,25 @@ export async function createEnquiry(
 
   db.enquiries.unshift(record);
   db.notifications = [notification, ...(db.notifications ?? [])].slice(0, 100);
-  await writeDatabase(db);
+
+  if (isSupabaseConfigured()) {
+    await supabaseInsertEnquiry({
+      id: record.id,
+      reference_id: record.reference_id,
+      student_name: record.student_name,
+      mobile_number: record.mobile_number,
+      email: record.email,
+      interested_college_name: record.interested_college_name,
+      interested_course_name: record.interested_course_name,
+      qualification: record.qualification || "",
+      location: record.location || "",
+      message: record.message,
+      status: record.status,
+      created_at: record.created_at,
+    });
+  } else {
+    await writeDatabase(db);
+  }
   return record;
 }
 
@@ -552,6 +607,22 @@ export async function updateEnquiryStatus(
   status: EnquiryStatus
 ): Promise<EnquiryRecord | null> {
   return updateEnquiryRecord(id, { status }, "MYRA Admin");
+}
+
+export async function deleteEnquiry(id: string): Promise<boolean> {
+  if (isSupabaseConfigured()) {
+    await supabaseDeleteEnquiry(id);
+  }
+  const db = await readDatabase();
+  const before = db.enquiries.length;
+  db.enquiries = db.enquiries.filter((e) => e.id !== id);
+  if (db.enquiries.length === before && !isSupabaseConfigured()) {
+    return false;
+  }
+  if (!isSupabaseConfigured()) {
+    await writeDatabase(db);
+  }
+  return true;
 }
 
 export async function updateEnquiryRecord(
@@ -565,6 +636,9 @@ export async function updateEnquiryRecord(
   },
   actorName = "MYRA Admin"
 ): Promise<EnquiryRecord | null> {
+  if (isSupabaseConfigured() && updates.status) {
+    await supabaseUpdateEnquiryStatus(id, updates.status);
+  }
   const db = await readDatabase();
   const target = db.enquiries.find((e) => e.id === id);
   if (!target) return null;

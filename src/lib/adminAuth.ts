@@ -39,8 +39,13 @@ export interface AdminSession {
   exp: number;
 }
 
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
 const ADMIN_COOKIE_NAME = "myra_admin_session";
-const ADMIN_STORE_PATH = path.join(process.cwd(), ".data", "myra_admin.json");
+const ADMIN_STORE_PATH = IS_SERVERLESS
+  ? path.join("/tmp", ".myra_data", "myra_admin.json")
+  : path.join(process.cwd(), ".data", "myra_admin.json");
 
 // In-memory rate limiter for login attempts (per IP)
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();

@@ -34,6 +34,15 @@ import {
   SANSKRITI_GALLERY_ITEMS,
   SANSKRITI_VIDEO_ITEMS,
 } from "@/data/sanskritiUniversity";
+import {
+  SJU_ADMISSION_RECORD,
+  SJU_COLLEGE_RECORD,
+  SJU_COURSE_FEES,
+  SJU_COURSES,
+  SJU_FACILITIES_RECORD,
+  SJU_GALLERY_ITEMS,
+  SJU_VIDEO_ITEMS,
+} from "@/data/stJosephUniversity";
 import type { DatabaseSnapshot } from "@/types/platform";
 
 const CAMPUS_IMAGES = [
@@ -55,8 +64,8 @@ const TODAY = "2026-12-04";
  * - Colleges 06..10: Independent editable profile slots awaiting verification
  */
 export function createSeedDatabase(): DatabaseSnapshot {
-  const placeholderColleges = Array.from({ length: 4 }, (_, i) => {
-    const index = i + 6; // 07..10
+  const placeholderColleges = Array.from({ length: 3 }, (_, i) => {
+    const index = i + 7; // 08..10
     const num = String(index + 1).padStart(2, "0");
     const slug = `college-${num}`;
     const id = `col-${num}`;
@@ -92,11 +101,12 @@ export function createSeedDatabase(): DatabaseSnapshot {
     JOY_COLLEGE_RECORD,
     SANSKRITI_COLLEGE_RECORD,
     SGU_COLLEGE_RECORD,
+    SJU_COLLEGE_RECORD,
     ...placeholderColleges,
   ];
 
   const placeholderCourses = placeholderColleges.map((col, i) => {
-    const num = String(i + 7).padStart(2, "0");
+    const num = String(i + 8).padStart(2, "0");
     return {
       id: `crs-${num}-01`,
       college_id: col.id,
@@ -116,11 +126,12 @@ export function createSeedDatabase(): DatabaseSnapshot {
     ...JOY_COURSES,
     ...SANSKRITI_COURSES,
     ...SGU_COURSES,
+    ...SJU_COURSES,
     ...placeholderCourses,
   ];
 
   const placeholderFees = placeholderCourses.map((course, i) => {
-    const num = String(i + 7).padStart(2, "0");
+    const num = String(i + 8).padStart(2, "0");
     return {
       id: `fee-${num}-01`,
       course_id: course.id,
@@ -138,11 +149,12 @@ export function createSeedDatabase(): DatabaseSnapshot {
     ...JOY_COURSE_FEES,
     ...SANSKRITI_COURSE_FEES,
     ...SGU_COURSE_FEES,
+    ...SJU_COURSE_FEES,
     ...placeholderFees,
   ];
 
   const placeholderAdmissions = placeholderColleges.map((col, i) => {
-    const num = String(i + 7).padStart(2, "0");
+    const num = String(i + 8).padStart(2, "0");
     return {
       id: `adm-${num}`,
       college_id: col.id,
@@ -165,11 +177,12 @@ export function createSeedDatabase(): DatabaseSnapshot {
     JOY_ADMISSION_RECORD,
     SANSKRITI_ADMISSION_RECORD,
     SGU_ADMISSION_RECORD,
+    SJU_ADMISSION_RECORD,
     ...placeholderAdmissions,
   ];
 
   const placeholderFacilities = placeholderColleges.map((col, i) => {
-    const num = String(i + 7).padStart(2, "0");
+    const num = String(i + 8).padStart(2, "0");
     return {
       id: `fac-${num}`,
       college_id: col.id,
@@ -188,11 +201,12 @@ export function createSeedDatabase(): DatabaseSnapshot {
     JOY_FACILITIES_RECORD,
     SANSKRITI_FACILITIES_RECORD,
     SGU_FACILITIES_RECORD,
+    SJU_FACILITIES_RECORD,
     ...placeholderFacilities,
   ];
 
   const placeholderGallery = placeholderColleges.flatMap((col, i) => {
-    const index = i + 6;
+    const index = i + 7;
     const num = String(index + 1).padStart(2, "0");
     const primary = CAMPUS_IMAGES[index % CAMPUS_IMAGES.length];
     const secondary = CAMPUS_IMAGES[(index + 1) % CAMPUS_IMAGES.length];
@@ -219,6 +233,7 @@ export function createSeedDatabase(): DatabaseSnapshot {
     ...JOY_GALLERY_ITEMS,
     ...SANSKRITI_GALLERY_ITEMS,
     ...SGU_GALLERY_ITEMS,
+    ...SJU_GALLERY_ITEMS,
     ...placeholderGallery,
   ];
   const college_videos = [
@@ -226,6 +241,7 @@ export function createSeedDatabase(): DatabaseSnapshot {
     ...JOY_VIDEO_ITEMS,
     ...SANSKRITI_VIDEO_ITEMS,
     ...SGU_VIDEO_ITEMS,
+    ...SJU_VIDEO_ITEMS,
   ];
 
   const admins = [

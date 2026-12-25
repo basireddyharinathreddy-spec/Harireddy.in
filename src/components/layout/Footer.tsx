@@ -3,16 +3,6 @@ import Link from "next/link";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { siteConfig } from "@/data/siteConfig";
 
-const PARTNER_INSTITUTIONS = [
-  { name: "Sandip University", href: "/colleges/sandip-university-nashik" },
-  { name: "JOY University", href: "/colleges/joy-university" },
-  { name: "Sanskriti University", href: "/colleges/sanskriti-university" },
-  {
-    name: "Sanjay Ghodawat University",
-    href: "/colleges/sanjay-ghodawat-university",
-  },
-];
-
 export function Footer() {
   const { contact, socialLinks, brand } = siteConfig;
   const activeSocials = socialLinks.filter((s) => s.isConfigured);
@@ -40,7 +30,7 @@ export function Footer() {
         </div>
 
         {/* Footer Columns */}
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* 1. Navigation */}
           <div>
             <h3 className="font-nav text-xs font-semibold uppercase tracking-[0.16em] text-[#E1C78E]">
@@ -130,26 +120,7 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* 2. College Discovery */}
-          <div>
-            <h3 className="font-nav text-xs font-semibold uppercase tracking-[0.16em] text-[#E1C78E]">
-              Explore Institutions
-            </h3>
-            <ul className="mt-4 space-y-3 text-sm">
-              {PARTNER_INSTITUTIONS.map((inst) => (
-                <li key={inst.href}>
-                  <Link
-                    href={inst.href}
-                    className="text-[#AEB7C4] transition-colors hover:text-white"
-                  >
-                    {inst.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* 3. About MYRA */}
+          {/* 2. About MYRA */}
           <div>
             <h3 className="font-nav text-xs font-semibold uppercase tracking-[0.16em] text-[#E1C78E]">
               About MYRA

@@ -8,30 +8,14 @@ import {
 } from "framer-motion";
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
-  MapPin,
-  Search,
   ShieldCheck,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef } from "react";
 
-interface HeroSectionProps {
-  locations?: string[];
-  courses?: string[];
-}
-
-export function HeroSection({
-  locations = [],
-  courses = [],
-}: HeroSectionProps) {
-  const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedLocation, setSelectedLocation] = useState("all");
-  const [selectedCourse, setSelectedCourse] = useState("all");
+export function HeroSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -41,17 +25,6 @@ export function HeroSection({
   });
 
   const imageY = useTransform(scrollYProgress, [0, 1], ["0%", "7%"]);
-
-  function handleSearch(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    const trimmed = searchQuery.trim();
-    if (trimmed) params.set("q", trimmed);
-    if (selectedLocation !== "all") params.set("location", selectedLocation);
-    if (selectedCourse !== "all") params.set("course", selectedCourse);
-    const qs = params.toString();
-    router.push(qs ? `/colleges?${qs}` : "/colleges");
-  }
 
   return (
     <section
@@ -66,7 +39,7 @@ export function HeroSection({
 
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Editorial Copy + Discovery Search Column */}
+          {/* Editorial Copy Column */}
           <div className="lg:col-span-7">
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
@@ -131,89 +104,6 @@ export function HeroSection({
                 Talk to Our Counsellors
               </Link>
             </motion.div>
-
-            {/* Hero College & Course Discovery Search */}
-            <motion.form
-              onSubmit={handleSearch}
-              aria-label="College and course discovery search"
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.6,
-                delay: 0.24,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="mt-8 rounded-2xl border border-white/15 bg-white p-2.5 shadow-[0_20px_50px_-15px_rgba(5,12,24,0.65)]"
-            >
-              <div className="grid gap-2 sm:grid-cols-12 sm:items-center">
-                {/* Keyword */}
-                <div className="flex items-center gap-2.5 rounded-xl bg-[#F8FAFC] px-3.5 py-2.5 sm:col-span-5">
-                  <Search
-                    className="h-4 w-4 shrink-0 text-[#A88743]"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="College, course, or specialisation..."
-                    aria-label="Search colleges, courses, or specialisations"
-                    className="w-full bg-transparent text-sm text-[#081426] placeholder:text-[#17263D]/50 focus:outline-none"
-                  />
-                </div>
-
-                {/* Location Filter */}
-                <div className="flex items-center gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2.5 sm:col-span-3">
-                  <MapPin
-                    className="h-4 w-4 shrink-0 text-[#A88743]"
-                    aria-hidden="true"
-                  />
-                  <select
-                    aria-label="Filter by location"
-                    value={selectedLocation}
-                    onChange={(e) => setSelectedLocation(e.target.value)}
-                    className="w-full bg-transparent text-xs font-medium text-[#081426] focus:outline-none"
-                  >
-                    <option value="all">All Locations</option>
-                    {locations.map((loc) => (
-                      <option key={loc} value={loc}>
-                        {loc}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Course Filter */}
-                <div className="flex items-center gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2.5 sm:col-span-2">
-                  <BookOpen
-                    className="h-4 w-4 shrink-0 text-[#A88743]"
-                    aria-hidden="true"
-                  />
-                  <select
-                    aria-label="Filter by course"
-                    value={selectedCourse}
-                    onChange={(e) => setSelectedCourse(e.target.value)}
-                    className="w-full bg-transparent text-xs font-medium text-[#081426] focus:outline-none"
-                  >
-                    <option value="all">Course</option>
-                    {courses.map((course) => (
-                      <option key={course} value={course}>
-                        {course}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Submit */}
-                <button
-                  type="submit"
-                  className="font-nav inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#081426] px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#17263D] sm:col-span-2"
-                >
-                  <span>Search</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </motion.form>
 
             {/* Trust Pillars */}
             <motion.ul

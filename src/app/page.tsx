@@ -111,15 +111,6 @@ export default async function HomePage() {
     (c) => c.verification_status !== "Awaiting Verification"
   );
 
-  // Derive real locations and courses for Hero Search from active colleges
-  const heroLocations = Array.from(
-    new Set(activeColleges.map((c) => c.location))
-  ).sort();
-
-  const heroCourses = Array.from(
-    new Set(activeColleges.flatMap((c) => c.courses.map((cr) => cr.title)))
-  ).sort();
-
   // Derive real course categories from active colleges without inventing courses
   const courseCategoryMap = new Map<
     string,
@@ -170,7 +161,7 @@ export default async function HomePage() {
   return (
     <>
       {/* 1. CINEMATIC HERO SECTION */}
-      <HeroSection locations={heroLocations} courses={heroCourses} />
+      <HeroSection />
 
       {/* 3. EXPLORE COURSES */}
       <section className="border-t border-beige-100 bg-ivory-50 py-20 lg:py-28">

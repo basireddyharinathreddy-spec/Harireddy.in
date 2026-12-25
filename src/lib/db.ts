@@ -46,15 +46,6 @@ import {
   JOY_VIDEO_ITEMS,
 } from "@/data/joyUniversity";
 import {
-  KAVERY_ADMISSION_RECORD,
-  KAVERY_COLLEGE_RECORD,
-  KAVERY_COURSE_FEES,
-  KAVERY_COURSES,
-  KAVERY_FACILITIES_RECORD,
-  KAVERY_GALLERY_ITEMS,
-  KAVERY_VIDEO_ITEMS,
-} from "@/data/kaveryEngineeringCollege";
-import {
   MARWADI_ADMISSION_RECORD,
   MARWADI_COLLEGE_RECORD,
   MARWADI_COURSE_FEES,
@@ -466,16 +457,18 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
         SAPTHAGIRI_GALLERY_ITEMS,
         SAPTHAGIRI_VIDEO_ITEMS
       );
-      if (!colleges.some((c) => c.id === KAVERY_COLLEGE_RECORD.id)) {
-        upsertPartnerUniversity(
-          KAVERY_COLLEGE_RECORD,
-          KAVERY_COURSES,
-          KAVERY_COURSE_FEES,
-          KAVERY_ADMISSION_RECORD,
-          KAVERY_FACILITIES_RECORD,
-          KAVERY_GALLERY_ITEMS,
-          KAVERY_VIDEO_ITEMS
+      if (colleges.some((c) => c.id === "col-06")) {
+        const kaveryCourseIds = new Set(
+          courses.filter((c) => c.college_id === "col-06").map((c) => c.id)
         );
+        colleges = colleges.filter((c) => c.id !== "col-06");
+        courses = courses.filter((c) => c.college_id !== "col-06");
+        course_fees = course_fees.filter((f) => !kaveryCourseIds.has(f.course_id));
+        admissions = admissions.filter((a) => a.college_id !== "col-06");
+        facilities = facilities.filter((f) => f.college_id !== "col-06");
+        college_gallery = college_gallery.filter((g) => g.college_id !== "col-06");
+        college_videos = college_videos.filter((v) => v.college_id !== "col-06");
+        migrated = true;
       }
       if (col01 && !col01.logo_url) {
         col01.logo_url = SANDIP_COLLEGE_RECORD.logo_url;

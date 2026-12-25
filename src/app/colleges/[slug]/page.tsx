@@ -21,7 +21,6 @@ import { FavouriteButton } from "@/components/colleges/FavouriteButton";
 import { JoyUniversityProfileView } from "@/components/colleges/JoyUniversityProfileView";
 import { MarwadiUniversityProfileView } from "@/components/colleges/MarwadiUniversityProfileView";
 import { PartnerUniversityProfileView } from "@/components/colleges/PartnerUniversityProfileView";
-import { KaveryProfileView } from "@/components/colleges/KaveryProfileView";
 import { SGUProfileView } from "@/components/colleges/SGUProfileView";
 import { SJUProfileView } from "@/components/colleges/SJUProfileView";
 import { SanskritiUniversityProfileView } from "@/components/colleges/SanskritiUniversityProfileView";
@@ -124,10 +123,6 @@ export default async function CollegeProfilePage({
 
   if (college.id === "col-07" && college.university_details) {
     return <SJUProfileView college={college} allColleges={allColleges} />;
-  }
-
-  if (college.id === "col-06") {
-    return <KaveryProfileView college={college} allColleges={allColleges} />;
   }
 
   if (college.id === "col-05" && college.university_details) {

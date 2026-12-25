@@ -14,7 +14,6 @@ const COLLEGES_LIST = [
   "JOY University",
   "Sanskriti University",
   "Sanjay Ghodawat University",
-  "The Kavery Engineering College",
   "General / Undecided",
 ];
 

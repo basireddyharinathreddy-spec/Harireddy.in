@@ -17,7 +17,7 @@ export const MARWADI_COLLEGE_RECORD: CollegeRecord = {
   name: "Marwadi University",
   location: "Gauridad, Rajkot, Gujarat, India",
   institution_type: "State Private University (NAAC A+ Accredited)",
-  logo_url: "/images/myra-logo.png",
+  logo_url: "/images/colleges/marwadi-university/logo.png",
   campus_image_url: "/images/colleges/marwadi-university/marwadi-campus-infrastructure.jpg",
   short_description:
     "NAAC A+ accredited State Private University in Rajkot, Gujarat, conferred 'Centre of Excellence' status by the Government of Gujarat, offering Engineering, Pharmacy, Management, Law, Physiotherapy, Nursing, Computer Applications, Science, Diploma & PhD programmes.",

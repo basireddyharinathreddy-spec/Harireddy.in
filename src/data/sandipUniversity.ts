@@ -111,7 +111,7 @@ export const SANDIP_COLLEGE_RECORD: CollegeRecord = {
   name: "Sandip University, Nashik",
   location: "Mahiravani, Trimbak Road, Nashik, Maharashtra",
   institution_type: "UGC-Recognized Private University",
-  logo_url: "",
+  logo_url: "/images/sandip/logo.png",
   campus_image_url:
     "https://www.sandipuniversity.edu.in/images/gallery/gal1/campus-1.jpg",
   short_description:

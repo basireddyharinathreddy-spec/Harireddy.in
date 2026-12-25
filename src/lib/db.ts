@@ -46,6 +46,15 @@ import {
   JOY_VIDEO_ITEMS,
 } from "@/data/joyUniversity";
 import {
+  KAVERY_ADMISSION_RECORD,
+  KAVERY_COLLEGE_RECORD,
+  KAVERY_COURSE_FEES,
+  KAVERY_COURSES,
+  KAVERY_FACILITIES_RECORD,
+  KAVERY_GALLERY_ITEMS,
+  KAVERY_VIDEO_ITEMS,
+} from "@/data/kaveryEngineeringCollege";
+import {
   MARWADI_ADMISSION_RECORD,
   MARWADI_COLLEGE_RECORD,
   MARWADI_COURSE_FEES,
@@ -457,6 +466,26 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
         SAPTHAGIRI_GALLERY_ITEMS,
         SAPTHAGIRI_VIDEO_ITEMS
       );
+      if (!colleges.some((c) => c.id === KAVERY_COLLEGE_RECORD.id)) {
+        upsertPartnerUniversity(
+          KAVERY_COLLEGE_RECORD,
+          KAVERY_COURSES,
+          KAVERY_COURSE_FEES,
+          KAVERY_ADMISSION_RECORD,
+          KAVERY_FACILITIES_RECORD,
+          KAVERY_GALLERY_ITEMS,
+          KAVERY_VIDEO_ITEMS
+        );
+      }
+      if (col01 && !col01.logo_url) {
+        col01.logo_url = SANDIP_COLLEGE_RECORD.logo_url;
+        migrated = true;
+      }
+      const marwadiCol = colleges.find((c) => c.id === "col-08");
+      if (marwadiCol && marwadiCol.logo_url === "/images/myra-logo.png") {
+        marwadiCol.logo_url = MARWADI_COLLEGE_RECORD.logo_url;
+        migrated = true;
+      }
 
       // Auto-upgrade legacy placeholder College 05 to Sanjay Ghodawat University (SGU)
       const col05 = colleges.find((c) => c.id === "col-05");

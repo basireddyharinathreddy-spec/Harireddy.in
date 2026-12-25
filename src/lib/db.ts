@@ -10,6 +10,33 @@ import {
   GNI_VIDEO_ITEMS,
 } from "@/data/guruNanakInstitutions";
 import {
+  GRD_ADMISSION_RECORD,
+  GRD_COLLEGE_RECORD,
+  GRD_COURSE_FEES,
+  GRD_COURSES,
+  GRD_FACILITIES_RECORD,
+  GRD_GALLERY_ITEMS,
+  GRD_VIDEO_ITEMS,
+} from "@/data/grdUttarakhandUniversity";
+import {
+  AKASH_ADMISSION_RECORD,
+  AKASH_COLLEGE_RECORD,
+  AKASH_COURSE_FEES,
+  AKASH_COURSES,
+  AKASH_FACILITIES_RECORD,
+  AKASH_GALLERY_ITEMS,
+  AKASH_VIDEO_ITEMS,
+} from "@/data/akashGroupOfInstitutions";
+import {
+  SAPTHAGIRI_ADMISSION_RECORD,
+  SAPTHAGIRI_COLLEGE_RECORD,
+  SAPTHAGIRI_COURSE_FEES,
+  SAPTHAGIRI_COURSES,
+  SAPTHAGIRI_FACILITIES_RECORD,
+  SAPTHAGIRI_GALLERY_ITEMS,
+  SAPTHAGIRI_VIDEO_ITEMS,
+} from "@/data/sapthagiriCollegeOfEngineering";
+import {
   JOY_ADMISSION_RECORD,
   JOY_COLLEGE_RECORD,
   JOY_COURSE_FEES,
@@ -18,6 +45,15 @@ import {
   JOY_GALLERY_ITEMS,
   JOY_VIDEO_ITEMS,
 } from "@/data/joyUniversity";
+import {
+  MARWADI_ADMISSION_RECORD,
+  MARWADI_COLLEGE_RECORD,
+  MARWADI_COURSE_FEES,
+  MARWADI_COURSES,
+  MARWADI_FACILITIES_RECORD,
+  MARWADI_GALLERY_ITEMS,
+  MARWADI_VIDEO_ITEMS,
+} from "@/data/marwadiUniversity";
 import {
   SANDIP_ADMISSION_RECORD,
   SANDIP_COLLEGE_RECORD,
@@ -191,6 +227,54 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
         }
       }
 
+      // Auto-upgrade legacy placeholder College 08 to Marwadi University
+      const col08 = colleges.find((c) => c.id === "col-08");
+      if (
+        !col08 ||
+        col08.slug === "college-08" ||
+        !col08.university_details ||
+        col08.campus_image_url !== MARWADI_COLLEGE_RECORD.campus_image_url
+      ) {
+        colleges = col08
+          ? colleges.map((c) => (c.id === "col-08" ? MARWADI_COLLEGE_RECORD : c))
+          : [...colleges, MARWADI_COLLEGE_RECORD];
+        courses = [
+          ...courses.filter((c) => c.college_id !== "col-08"),
+          ...MARWADI_COURSES,
+        ];
+        const marwadiCourseIds = new Set(MARWADI_COURSES.map((c) => c.id));
+        const oldCol08CourseIds = new Set(
+          (parsed.courses ?? [])
+            .filter((c) => c.college_id === "col-08")
+            .map((c) => c.id)
+        );
+        course_fees = [
+          ...course_fees.filter(
+            (f) =>
+              !oldCol08CourseIds.has(f.course_id) &&
+              !marwadiCourseIds.has(f.course_id)
+          ),
+          ...MARWADI_COURSE_FEES,
+        ];
+        admissions = [
+          ...admissions.filter((a) => a.college_id !== "col-08"),
+          MARWADI_ADMISSION_RECORD,
+        ];
+        facilities = [
+          ...facilities.filter((f) => f.college_id !== "col-08"),
+          MARWADI_FACILITIES_RECORD,
+        ];
+        college_gallery = [
+          ...college_gallery.filter((g) => g.college_id !== "col-08"),
+          ...MARWADI_GALLERY_ITEMS,
+        ];
+        college_videos = [
+          ...college_videos.filter((v) => v.college_id !== "col-08"),
+          ...MARWADI_VIDEO_ITEMS,
+        ];
+        migrated = true;
+      }
+
       // Auto-upgrade legacy placeholder College 02 to JOY University
       const col02 = colleges.find((c) => c.id === "col-02");
       if (col02 && (col02.slug === "college-02" || !col02.university_details)) {
@@ -283,59 +367,96 @@ export async function readDatabase(): Promise<DatabaseSnapshot> {
         migrated = true;
       }
 
-      // Auto-upgrade legacy placeholder College 04 to Guru Nanak Institutions
-      const col04 = colleges.find((c) => c.id === "col-04");
-      const col04HasOldMedia = college_gallery.some(
-        (g) =>
-          g.college_id === "col-04" &&
-          (g.image_url.includes("ece-1.webp") ||
-            g.image_url.includes("slide-11.webp"))
-      );
-      if (
-        col04 &&
-        (col04.slug === "college-04" ||
-          !col04.university_details ||
-          col04HasOldMedia)
-      ) {
-        colleges = colleges.map((c) =>
-          c.id === "col-04" ? GNI_COLLEGE_RECORD : c
+      // Auto-upgrade/insert Guru Nanak University (col-04), GRD (col-09), Akash (col-10), Sapthagiri (col-11)
+      const upsertPartnerUniversity = (
+        targetCol: CollegeRecord,
+        targetCourses: CourseRecord[],
+        targetFees: CourseFeeRecord[],
+        targetAdm: AdmissionRecord,
+        targetFac: FacilityRecord,
+        targetGal: typeof GNI_GALLERY_ITEMS,
+        targetVid: typeof GNI_VIDEO_ITEMS
+      ) => {
+        const existing = colleges.find((c) => c.id === targetCol.id);
+        const needsUpdate =
+          !existing ||
+          existing.slug !== targetCol.slug ||
+          existing.name !== targetCol.name ||
+          existing.last_verified_date !== targetCol.last_verified_date;
+        if (!needsUpdate) return;
+
+        colleges = existing
+          ? colleges.map((c) => (c.id === targetCol.id ? targetCol : c))
+          : [...colleges, targetCol];
+        const newCourseIds = new Set(targetCourses.map((c) => c.id));
+        const oldCourseIds = new Set(
+          courses.filter((c) => c.college_id === targetCol.id).map((c) => c.id)
         );
         courses = [
-          ...courses.filter((c) => c.college_id !== "col-04"),
-          ...GNI_COURSES,
+          ...courses.filter((c) => c.college_id !== targetCol.id),
+          ...targetCourses,
         ];
-        const gniCourseIds = new Set(GNI_COURSES.map((c) => c.id));
-        const oldCol04CourseIds = new Set(
-          (parsed.courses ?? [])
-            .filter((c) => c.college_id === "col-04")
-            .map((c) => c.id)
-        );
         course_fees = [
           ...course_fees.filter(
-            (f) =>
-              !oldCol04CourseIds.has(f.course_id) &&
-              !gniCourseIds.has(f.course_id)
+            (f) => !oldCourseIds.has(f.course_id) && !newCourseIds.has(f.course_id)
           ),
-          ...GNI_COURSE_FEES,
+          ...targetFees,
         ];
         admissions = [
-          ...admissions.filter((a) => a.college_id !== "col-04"),
-          GNI_ADMISSION_RECORD,
+          ...admissions.filter((a) => a.college_id !== targetCol.id),
+          targetAdm,
         ];
         facilities = [
-          ...facilities.filter((f) => f.college_id !== "col-04"),
-          GNI_FACILITIES_RECORD,
+          ...facilities.filter((f) => f.college_id !== targetCol.id),
+          targetFac,
         ];
         college_gallery = [
-          ...college_gallery.filter((g) => g.college_id !== "col-04"),
-          ...GNI_GALLERY_ITEMS,
+          ...college_gallery.filter((g) => g.college_id !== targetCol.id),
+          ...targetGal,
         ];
         college_videos = [
-          ...college_videos.filter((v) => v.college_id !== "col-04"),
-          ...GNI_VIDEO_ITEMS,
+          ...college_videos.filter((v) => v.college_id !== targetCol.id),
+          ...targetVid,
         ];
         migrated = true;
-      }
+      };
+
+      upsertPartnerUniversity(
+        GNI_COLLEGE_RECORD,
+        GNI_COURSES,
+        GNI_COURSE_FEES,
+        GNI_ADMISSION_RECORD,
+        GNI_FACILITIES_RECORD,
+        GNI_GALLERY_ITEMS,
+        GNI_VIDEO_ITEMS
+      );
+      upsertPartnerUniversity(
+        GRD_COLLEGE_RECORD,
+        GRD_COURSES,
+        GRD_COURSE_FEES,
+        GRD_ADMISSION_RECORD,
+        GRD_FACILITIES_RECORD,
+        GRD_GALLERY_ITEMS,
+        GRD_VIDEO_ITEMS
+      );
+      upsertPartnerUniversity(
+        AKASH_COLLEGE_RECORD,
+        AKASH_COURSES,
+        AKASH_COURSE_FEES,
+        AKASH_ADMISSION_RECORD,
+        AKASH_FACILITIES_RECORD,
+        AKASH_GALLERY_ITEMS,
+        AKASH_VIDEO_ITEMS
+      );
+      upsertPartnerUniversity(
+        SAPTHAGIRI_COLLEGE_RECORD,
+        SAPTHAGIRI_COURSES,
+        SAPTHAGIRI_COURSE_FEES,
+        SAPTHAGIRI_ADMISSION_RECORD,
+        SAPTHAGIRI_FACILITIES_RECORD,
+        SAPTHAGIRI_GALLERY_ITEMS,
+        SAPTHAGIRI_VIDEO_ITEMS
+      );
 
       // Auto-upgrade legacy placeholder College 05 to Sanjay Ghodawat University (SGU)
       const col05 = colleges.find((c) => c.id === "col-05");
@@ -458,7 +579,12 @@ export async function writeDatabase(db: DatabaseSnapshot): Promise<void> {
   }
 }
 
-function isAllowedPublicCourse(course: Pick<CourseRecord, "title">): boolean {
+function isAllowedPublicCourse(
+  course: Pick<CourseRecord, "title" | "college_id">
+): boolean {
+  if (["col-04", "col-09", "col-10", "col-11"].includes(course.college_id)) {
+    return true;
+  }
   const t = course.title.trim().toLowerCase();
   return t.startsWith("b.tech") || t.startsWith("bca") || t.startsWith("b.c.a");
 }
@@ -520,7 +646,13 @@ export async function getPublishedCollegeBySlug(
 ): Promise<FullCollegeProfile | null> {
   const db = await readDatabase();
   const normalizedSlug =
-    slug === "sandip-university" ? "sandip-university-nashik" : slug;
+    slug === "sandip-university"
+      ? "sandip-university-nashik"
+      : slug === "guru-nanak-institutions"
+        ? "guru-nanak-university"
+        : slug === "sathagiri-bangalore"
+          ? "sapthagiri-college-of-engineering"
+          : slug;
   const college = db.colleges.find(
     (c) => c.slug === normalizedSlug && isPublicReadyCollege(c)
   );

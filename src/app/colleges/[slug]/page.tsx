@@ -19,6 +19,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavouriteButton } from "@/components/colleges/FavouriteButton";
 import { JoyUniversityProfileView } from "@/components/colleges/JoyUniversityProfileView";
+import { MarwadiUniversityProfileView } from "@/components/colleges/MarwadiUniversityProfileView";
+import { PartnerUniversityProfileView } from "@/components/colleges/PartnerUniversityProfileView";
 import { KaveryProfileView } from "@/components/colleges/KaveryProfileView";
 import { SGUProfileView } from "@/components/colleges/SGUProfileView";
 import { SJUProfileView } from "@/components/colleges/SJUProfileView";
@@ -41,6 +43,25 @@ export async function generateMetadata({
   const college = await getPublishedCollegeBySlug(slug);
   if (!college) {
     return { title: "College Not Found" };
+  }
+  if (college.slug === "marwadi-university") {
+    return {
+      title:
+        "Marwadi University Rajkot – Courses, Fees, Admissions & Placements | MYRA",
+      description:
+        "Explore Marwadi University, Rajkot, Gujarat (NAAC A+ Accredited & Centre of Excellence). View verified UG, PG, Diploma & PhD courses, placements, campus facilities, and enquire through MYRA Educational Services.",
+      alternates: {
+        canonical: "/colleges/marwadi-university",
+      },
+      openGraph: {
+        title:
+          "Marwadi University Rajkot – Courses, Fees, Admissions & Placements | MYRA",
+        description:
+          "Explore Marwadi University, Rajkot, Gujarat (NAAC A+ Accredited). Enquire through MYRA Educational Services.",
+        url: "/colleges/marwadi-university",
+        type: "website",
+      },
+    };
   }
   if (college.slug === "st-joseph-university") {
     return {
@@ -78,6 +99,27 @@ export default async function CollegeProfilePage({
 
   if (!college) {
     notFound();
+  }
+
+  if (
+    ["col-04", "col-09", "col-10", "col-11"].includes(college.id) &&
+    college.university_details
+  ) {
+    return (
+      <PartnerUniversityProfileView
+        college={college}
+        allColleges={allColleges}
+      />
+    );
+  }
+
+  if (college.id === "col-08" && college.university_details) {
+    return (
+      <MarwadiUniversityProfileView
+        college={college}
+        allColleges={allColleges}
+      />
+    );
   }
 
   if (college.id === "col-07" && college.university_details) {

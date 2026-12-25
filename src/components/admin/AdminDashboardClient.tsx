@@ -77,6 +77,7 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
 
   const [enquirySearch, setEnquirySearch] = useState("");
   const [enquiryStatusFilter, setEnquiryStatusFilter] = useState("All");
+  const [enquiryCollegeFilter, setEnquiryCollegeFilter] = useState("All");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [selectedEnquiry, setSelectedEnquiry] = useState<EnquiryRecord | null>(null);
@@ -291,9 +292,13 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
         e.email.toLowerCase().includes(q);
       const matchesStatus =
         enquiryStatusFilter === "All" || e.status === enquiryStatusFilter;
-      return matchesQ && matchesStatus;
+      const matchesCollege =
+        enquiryCollegeFilter === "All" ||
+        e.interested_college_id === enquiryCollegeFilter ||
+        e.interested_college_name === enquiryCollegeFilter;
+      return matchesQ && matchesStatus && matchesCollege;
     });
-  }, [enquiries, enquirySearch, enquiryStatusFilter]);
+  }, [enquiries, enquirySearch, enquiryStatusFilter, enquiryCollegeFilter]);
 
   const navItems: { id: TabId; label: string; icon: typeof LayoutDashboard; roles: AdminRole[] }[] = [
     { id: "overview", label: "Dashboard", icon: LayoutDashboard, roles: ["SUPER_ADMIN", "CONTENT_MANAGER", "ENQUIRY_MANAGER"] },
@@ -486,6 +491,19 @@ export function AdminDashboardClient({ user }: { user: AdminUserProp }) {
                   className="w-full rounded-xl border border-beige-100 bg-ivory-50 py-2 pr-3 pl-9 text-sm focus:border-rose-500 focus:outline-none"
                 />
               </div>
+              <select
+                value={enquiryCollegeFilter}
+                onChange={(e) => setEnquiryCollegeFilter(e.target.value)}
+                aria-label="Filter enquiries by college"
+                className="rounded-xl border border-beige-100 bg-ivory-50 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+              >
+                <option value="All">All Colleges</option>
+                {colleges.map((col) => (
+                  <option key={col.id} value={col.id}>
+                    {col.name}
+                  </option>
+                ))}
+              </select>
               <select
                 value={enquiryStatusFilter}
                 onChange={(e) => setEnquiryStatusFilter(e.target.value)}

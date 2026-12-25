@@ -23,8 +23,13 @@ const COLLEGE_LOGOS: Record<string, string> = {
   "col-01": "/images/sandip/logo.png",
   "col-02": "/images/joy/logo.png",
   "col-03": "/images/sanskriti/logo.png",
+  "col-04": "/images/gni/logo.webp",
   "col-05": "/images/sgu/logo.png",
   "col-07": "/images/sju/logo.png",
+  "col-08": "/images/myra-logo.png",
+  "col-09": "/images/grd/logo.svg",
+  "col-10": "/images/akash/logo.svg",
+  "col-11": "/images/sapthagiri/logo.png",
 };
 
 export function CollegesDirectory({ colleges }: CollegesDirectoryProps) {

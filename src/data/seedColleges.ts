@@ -8,6 +8,42 @@ import {
   SGU_VIDEO_ITEMS,
 } from "@/data/sanjayGhodawatUniversity";
 import {
+  GNI_ADMISSION_RECORD,
+  GNI_COLLEGE_RECORD,
+  GNI_COURSE_FEES,
+  GNI_COURSES,
+  GNI_FACILITIES_RECORD,
+  GNI_GALLERY_ITEMS,
+  GNI_VIDEO_ITEMS,
+} from "@/data/guruNanakInstitutions";
+import {
+  GRD_ADMISSION_RECORD,
+  GRD_COLLEGE_RECORD,
+  GRD_COURSE_FEES,
+  GRD_COURSES,
+  GRD_FACILITIES_RECORD,
+  GRD_GALLERY_ITEMS,
+  GRD_VIDEO_ITEMS,
+} from "@/data/grdUttarakhandUniversity";
+import {
+  AKASH_ADMISSION_RECORD,
+  AKASH_COLLEGE_RECORD,
+  AKASH_COURSE_FEES,
+  AKASH_COURSES,
+  AKASH_FACILITIES_RECORD,
+  AKASH_GALLERY_ITEMS,
+  AKASH_VIDEO_ITEMS,
+} from "@/data/akashGroupOfInstitutions";
+import {
+  SAPTHAGIRI_ADMISSION_RECORD,
+  SAPTHAGIRI_COLLEGE_RECORD,
+  SAPTHAGIRI_COURSE_FEES,
+  SAPTHAGIRI_COURSES,
+  SAPTHAGIRI_FACILITIES_RECORD,
+  SAPTHAGIRI_GALLERY_ITEMS,
+  SAPTHAGIRI_VIDEO_ITEMS,
+} from "@/data/sapthagiriCollegeOfEngineering";
+import {
   JOY_ADMISSION_RECORD,
   JOY_COLLEGE_RECORD,
   JOY_COURSE_FEES,
@@ -34,6 +70,15 @@ import {
   SANSKRITI_GALLERY_ITEMS,
   SANSKRITI_VIDEO_ITEMS,
 } from "@/data/sanskritiUniversity";
+import {
+  MARWADI_ADMISSION_RECORD,
+  MARWADI_COLLEGE_RECORD,
+  MARWADI_COURSE_FEES,
+  MARWADI_COURSES,
+  MARWADI_FACILITIES_RECORD,
+  MARWADI_GALLERY_ITEMS,
+  MARWADI_VIDEO_ITEMS,
+} from "@/data/marwadiUniversity";
 import {
   SJU_ADMISSION_RECORD,
   SJU_COLLEGE_RECORD,
@@ -64,184 +109,94 @@ const TODAY = "2026-12-04";
  * - Colleges 06..10: Independent editable profile slots awaiting verification
  */
 export function createSeedDatabase(): DatabaseSnapshot {
-  const placeholderColleges = Array.from({ length: 3 }, (_, i) => {
-    const index = i + 7; // 08..10
-    const num = String(index + 1).padStart(2, "0");
-    const slug = `college-${num}`;
-    const id = `col-${num}`;
-    const campusImage = CAMPUS_IMAGES[index % CAMPUS_IMAGES.length];
-
-    return {
-      id,
-      slug,
-      name: `College ${num} — [Name Pending Verification]`,
-      location: `[Location ${num} — Awaiting Verification]`,
-      institution_type: "[Institution Type — Awaiting Verification]",
-      logo_url: "",
-      campus_image_url: campusImage,
-      short_description: `Independent editable profile slot for College ${num}. Official overview, courses, fees, and admissions will be published upon verification.`,
-      about_text: `This is the dedicated profile for College ${num} (${slug}). All institutional details, history, academic departments, and official disclosures are managed independently in the MYRA Admin Dashboard and remain marked Awaiting Verification until confirmed against official sources.`,
-      affiliation_accreditation: "Awaiting Verification",
-      placement_info: "Awaiting Verification",
-      contact_email: "Awaiting Verification",
-      contact_phone: "Awaiting Verification",
-      website_url: "",
-      address: "Awaiting Verification",
-      source_url: "",
-      verification_status: "Awaiting Verification" as const,
-      last_verified_date: null,
-      is_featured: index < 4,
-      status: "published" as const,
-      updated_at: TODAY,
-    };
-  });
-
   const colleges = [
     SANDIP_COLLEGE_RECORD,
     JOY_COLLEGE_RECORD,
     SANSKRITI_COLLEGE_RECORD,
+    GNI_COLLEGE_RECORD,
     SGU_COLLEGE_RECORD,
     SJU_COLLEGE_RECORD,
-    ...placeholderColleges,
+    MARWADI_COLLEGE_RECORD,
+    GRD_COLLEGE_RECORD,
+    AKASH_COLLEGE_RECORD,
+    SAPTHAGIRI_COLLEGE_RECORD,
   ];
-
-  const placeholderCourses = placeholderColleges.map((col, i) => {
-    const num = String(i + 8).padStart(2, "0");
-    return {
-      id: `crs-${num}-01`,
-      college_id: col.id,
-      title: `Program Slot ${num}A — [Course Title Awaiting Verification]`,
-      degree_level: "Awaiting Verification",
-      specialization: "Awaiting Verification",
-      duration: "Awaiting Verification",
-      eligibility: "Awaiting Verification",
-      source_url: "",
-      verification_status: "Awaiting Verification" as const,
-      last_verified_date: null,
-    };
-  });
 
   const courses = [
     ...SANDIP_COURSES,
     ...JOY_COURSES,
     ...SANSKRITI_COURSES,
+    ...GNI_COURSES,
     ...SGU_COURSES,
     ...SJU_COURSES,
-    ...placeholderCourses,
+    ...MARWADI_COURSES,
+    ...GRD_COURSES,
+    ...AKASH_COURSES,
+    ...SAPTHAGIRI_COURSES,
   ];
-
-  const placeholderFees = placeholderCourses.map((course, i) => {
-    const num = String(i + 8).padStart(2, "0");
-    return {
-      id: `fee-${num}-01`,
-      course_id: course.id,
-      tuition_fee: "Awaiting Verification",
-      fee_period: "Awaiting Verification",
-      additional_fees_note: "Awaiting Verification",
-      source_url: "",
-      verification_status: "Awaiting Verification" as const,
-      last_verified_date: null,
-    };
-  });
 
   const course_fees = [
     ...SANDIP_COURSE_FEES,
     ...JOY_COURSE_FEES,
     ...SANSKRITI_COURSE_FEES,
+    ...GNI_COURSE_FEES,
     ...SGU_COURSE_FEES,
     ...SJU_COURSE_FEES,
-    ...placeholderFees,
+    ...MARWADI_COURSE_FEES,
+    ...GRD_COURSE_FEES,
+    ...AKASH_COURSE_FEES,
+    ...SAPTHAGIRI_COURSE_FEES,
   ];
-
-  const placeholderAdmissions = placeholderColleges.map((col, i) => {
-    const num = String(i + 8).padStart(2, "0");
-    return {
-      id: `adm-${num}`,
-      college_id: col.id,
-      admission_process: "Awaiting Verification",
-      important_dates: "Awaiting Verification",
-      required_documents: "Awaiting Verification",
-      application_info: "Awaiting Verification",
-      announcement_title: `College ${num} Admission Notice — Awaiting Verification`,
-      announcement_body:
-        "Official admission dates and application instructions will be published here once verified from the institution's official admissions portal.",
-      announcement_expires_at: null,
-      source_url: "",
-      verification_status: "Awaiting Verification" as const,
-      last_updated_date: TODAY,
-    };
-  });
 
   const admissions = [
     SANDIP_ADMISSION_RECORD,
     JOY_ADMISSION_RECORD,
     SANSKRITI_ADMISSION_RECORD,
+    GNI_ADMISSION_RECORD,
     SGU_ADMISSION_RECORD,
     SJU_ADMISSION_RECORD,
-    ...placeholderAdmissions,
+    MARWADI_ADMISSION_RECORD,
+    GRD_ADMISSION_RECORD,
+    AKASH_ADMISSION_RECORD,
+    SAPTHAGIRI_ADMISSION_RECORD,
   ];
-
-  const placeholderFacilities = placeholderColleges.map((col, i) => {
-    const num = String(i + 8).padStart(2, "0");
-    return {
-      id: `fac-${num}`,
-      college_id: col.id,
-      campus_infrastructure: "Awaiting Verification",
-      hostel_availability: "Awaiting Verification",
-      transport_availability: "Awaiting Verification",
-      library_labs: "Awaiting Verification",
-      source_url: "",
-      verification_status: "Awaiting Verification" as const,
-      last_verified_date: null,
-    };
-  });
 
   const facilities = [
     SANDIP_FACILITIES_RECORD,
     JOY_FACILITIES_RECORD,
     SANSKRITI_FACILITIES_RECORD,
+    GNI_FACILITIES_RECORD,
     SGU_FACILITIES_RECORD,
     SJU_FACILITIES_RECORD,
-    ...placeholderFacilities,
+    MARWADI_FACILITIES_RECORD,
+    GRD_FACILITIES_RECORD,
+    AKASH_FACILITIES_RECORD,
+    SAPTHAGIRI_FACILITIES_RECORD,
   ];
-
-  const placeholderGallery = placeholderColleges.flatMap((col, i) => {
-    const index = i + 7;
-    const num = String(index + 1).padStart(2, "0");
-    const primary = CAMPUS_IMAGES[index % CAMPUS_IMAGES.length];
-    const secondary = CAMPUS_IMAGES[(index + 1) % CAMPUS_IMAGES.length];
-    return [
-      {
-        id: `gal-${num}-1`,
-        college_id: col.id,
-        image_url: primary,
-        caption: `College ${num} — Campus Visual Placeholder`,
-        sort_order: 1,
-      },
-      {
-        id: `gal-${num}-2`,
-        college_id: col.id,
-        image_url: secondary,
-        caption: `College ${num} — Academic Environment Placeholder`,
-        sort_order: 2,
-      },
-    ];
-  });
 
   const college_gallery = [
     ...SANDIP_GALLERY_ITEMS,
     ...JOY_GALLERY_ITEMS,
     ...SANSKRITI_GALLERY_ITEMS,
+    ...GNI_GALLERY_ITEMS,
     ...SGU_GALLERY_ITEMS,
     ...SJU_GALLERY_ITEMS,
-    ...placeholderGallery,
+    ...MARWADI_GALLERY_ITEMS,
+    ...GRD_GALLERY_ITEMS,
+    ...AKASH_GALLERY_ITEMS,
+    ...SAPTHAGIRI_GALLERY_ITEMS,
   ];
   const college_videos = [
     ...SANDIP_VIDEO_ITEMS,
     ...JOY_VIDEO_ITEMS,
     ...SANSKRITI_VIDEO_ITEMS,
+    ...GNI_VIDEO_ITEMS,
     ...SGU_VIDEO_ITEMS,
     ...SJU_VIDEO_ITEMS,
+    ...MARWADI_VIDEO_ITEMS,
+    ...GRD_VIDEO_ITEMS,
+    ...AKASH_VIDEO_ITEMS,
+    ...SAPTHAGIRI_VIDEO_ITEMS,
   ];
 
   const admins = [
